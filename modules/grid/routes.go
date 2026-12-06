@@ -2,9 +2,11 @@ package grid
 
 import (
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/fletchhq/fletch"
+	"github.com/fletchhq/fletch/crest"
 	"github.com/fletchhq/fletch/router"
 	"github.com/fletchhq/fletch/router/ratelimit"
 	"github.com/fletchhq/fletch/router/secure"
@@ -26,6 +28,19 @@ func (m *Module) routes(a *fletch.App) {
 	rt.Handle(http.MethodGet, "/v1/stats", http.HandlerFunc(m.statsJSON), router.WithName("grid.stats"))
 	rt.Handle(http.MethodGet, "/v1/tile/{lod:[0-9]}/{tx:[0-9]{1,3}}/{ty:[0-9]{1,3}}", m.tilePolls(http.HandlerFunc(m.tile)), router.WithName("grid.tile"))
 	rt.Handle(http.MethodGet, "/og.png", http.HandlerFunc(m.ogImage), router.WithName("grid.og"))
+	rt.Handle(http.MethodGet, "/favicon.ico", http.HandlerFunc(favicon), router.WithName("grid.favicon"))
+}
+
+// favicon sends browsers that ask for /favicon.ico on their own to the
+// fingerprinted SVG. The redirect is temporary because the URL changes
+// with every asset build.
+func favicon(w http.ResponseWriter, r *http.Request) {
+	u := crest.AssetURL(r.Context(), "img/favicon.svg")
+	if !strings.HasPrefix(u, "/") {
+		http.NotFound(w, r)
+		return
+	}
+	http.Redirect(w, r, u, http.StatusFound)
 }
 
 // pageSecurity is the page's strict CSP: same-origin scripts, styles,

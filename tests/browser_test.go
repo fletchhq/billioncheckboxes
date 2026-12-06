@@ -149,7 +149,7 @@ func TestBrowserClient(t *testing.T) {
 	}{{"webgl2", "", 16384}, {"2d", "?renderer=2d", 16400}} {
 		t.Run(tc.renderer, func(t *testing.T) {
 			b := open(t, base+"/@"+itoa(tc.x)+",16384,5.9"+tc.query, false)
-			b.waitTrue("a connection and the tile under the focus", "window.obc && obc.net.state === 'open' && obc.cache.bit("+itoa(tc.x)+", 16384) === 0 && obc.cache.peek(7, 0, 0)", 20*time.Second)
+			b.waitTrue("a connection and the tile under the focus", "window.obc && window.obc.net && obc.net.state === 'open' && obc.cache.bit("+itoa(tc.x)+", 16384) === 0 && obc.cache.peek(7, 0, 0)", 20*time.Second)
 			got := strings.Trim(string(b.eval("obc.renderer")), `"`)
 			if tc.renderer == "webgl2" && string(b.eval("!!document.createElement('canvas').getContext('webgl2')")) != "true" {
 				t.Log("this Chrome has no WebGL2; the page fell back to", got)
@@ -205,7 +205,7 @@ func TestBrowserClient(t *testing.T) {
 
 	t.Run("landing", func(t *testing.T) {
 		b := open(t, base+"/", false)
-		b.waitTrue("the landing hero", "window.obc && document.getElementById('landing') && obc.net.state === 'open'", 20*time.Second)
+		b.waitTrue("the landing hero", "window.obc && window.obc.net && document.getElementById('landing') && obc.net.state === 'open'", 20*time.Second)
 		shot(b, "desktop-landing")
 		b.key("Escape", "Escape", 27)
 		b.waitTrue("the canvas after Escape", "!document.getElementById('landing') && document.activeElement.id === 'grid'", 5*time.Second)
@@ -214,12 +214,30 @@ func TestBrowserClient(t *testing.T) {
 
 	t.Run("mobile", func(t *testing.T) {
 		b := open(t, base+"/", true)
-		b.waitTrue("the landing hero", "window.obc && document.getElementById('landing') && obc.net.state === 'open'", 20*time.Second)
+		b.waitTrue("the landing hero", "window.obc && window.obc.net && document.getElementById('landing') && obc.net.state === 'open'", 20*time.Second)
 		shot(b, "mobile-landing")
 		b.eval("document.querySelector('[data-act=enter]').click()")
 		b.waitTrue("the canvas", "!document.getElementById('landing')", 5*time.Second)
 		b.waitTrue("tiles", "obc.cache.peek(0, 256, 256)", 10*time.Second)
 		shot(b, "mobile-canvas")
+		clean(t, b)
+	})
+
+	t.Run("ops login icon", func(t *testing.T) {
+		b := open(t, base+"/admin", false)
+		b.waitTrue("the login form", "location.pathname === '/ops/login' && document.readyState === 'complete'", 10*time.Second)
+		icon := strings.Trim(string(b.eval("document.querySelector('link[rel=icon]')?.getAttribute('href') ?? ''")), `"`)
+		if !strings.HasPrefix(icon, "/assets/") {
+			t.Fatalf("the login page links icon %q", icon)
+		}
+		res, err := http.Get(base + "/favicon.ico")
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = res.Body.Close()
+		if res.StatusCode != http.StatusOK || res.Request.URL.Path != icon || !strings.HasPrefix(res.Header.Get("Content-Type"), "image/svg+xml") {
+			t.Fatalf("/favicon.ico ended at %d %s %q, want 200 %s image/svg+xml", res.StatusCode, res.Request.URL.Path, res.Header.Get("Content-Type"), icon)
+		}
 		clean(t, b)
 	})
 }

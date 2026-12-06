@@ -24,21 +24,24 @@ var crestTplLoginPage0 = slot.Template{
 }
 
 var crestTplLoginPage1 = slot.Template{
-	Fingerprint: "27ac32a4d631c509",
+	Fingerprint: "d51040372f57faca",
 	Statics: []string{
-		"<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow\">\n  <title>Sign in · One Billion Checkboxes ops</title>\n  <link rel=\"stylesheet\" href=\"/ops/login.css\">\n</head>\n<body>\n  <main class=\"login\">\n    <h1>Ops console</h1>\n    <p class=\"lede\">One Billion Checkboxes</p>\n    <!--f0-->",
-		"<!--/f0-->\n    <form method=\"post\" action=\"/ops/login\">\n      <input type=\"hidden\" name=\"_csrf\" data-fa=\"1:value\"",
-		">\n      <input type=\"hidden\" name=\"next\" data-fa=\"2:value\"",
-		">\n      <label for=\"email\">Email</label>\n      <input id=\"email\" type=\"email\" name=\"email\" autocomplete=\"username\" required data-fa=\"3:value\"",
+		"<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow\">\n  <title>Sign in · One Billion Checkboxes ops</title>\n  <link rel=\"icon\" type=\"image/svg+xml\" data-fa=\"0:href\"",
+		">\n  <link rel=\"stylesheet\" href=\"/ops/login.css\">\n</head>\n<body>\n  <main class=\"login\">\n    <h1>Ops console</h1>\n    <p class=\"lede\">One Billion Checkboxes</p>\n    <!--f1-->",
+		"<!--/f1-->\n    <form method=\"post\" action=\"/ops/login\">\n      <input type=\"hidden\" name=\"_csrf\" data-fa=\"2:value\"",
+		">\n      <input type=\"hidden\" name=\"next\" data-fa=\"3:value\"",
+		">\n      <label for=\"email\">Email</label>\n      <input id=\"email\" type=\"email\" name=\"email\" autocomplete=\"username\" required data-fa=\"4:value\"",
 		">\n      <label for=\"password\">Password</label>\n      <input id=\"password\" type=\"password\" name=\"password\" autocomplete=\"current-password\" required>\n      <button type=\"submit\">Sign in</button>\n    </form>\n  </main>\n</body>\n</html>\n",
 	},
-	Kinds: []slot.SlotKind{slot.Block, slot.Attr, slot.Attr, slot.Attr},
-	Names: []string{"", "value", "value", "value"},
+	Kinds: []slot.SlotKind{slot.Attr, slot.Block, slot.Attr, slot.Attr, slot.Attr},
+	Names: []string{"href", "", "value", "value", "value"},
 }
 
 func (l LoginPage) Render(ctx context.Context, crestW io.Writer) error {
 	crestCW := crest.NewWriter(crestW)
-	crestCW.Raw("<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow\">\n  <title>Sign in · One Billion Checkboxes ops</title>\n  <link rel=\"stylesheet\" href=\"/ops/login.css\">\n</head>\n<body>\n  <main class=\"login\">\n    <h1>Ops console</h1>\n    <p class=\"lede\">One Billion Checkboxes</p>\n    ")
+	crestCW.Raw("<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow\">\n  <title>Sign in · One Billion Checkboxes ops</title>\n  <link rel=\"icon\" type=\"image/svg+xml\"")
+	crestCW.Attr("href", crest.AssetURL(ctx, "img/favicon.svg"))
+	crestCW.Raw(">\n  <link rel=\"stylesheet\" href=\"/ops/login.css\">\n</head>\n<body>\n  <main class=\"login\">\n    <h1>Ops console</h1>\n    <p class=\"lede\">One Billion Checkboxes</p>\n    ")
 	if l.Error != "" {
 		crestCW.Raw("<p class=\"error\" role=\"alert\">")
 		crestCW.TextString(l.Error)
@@ -60,24 +63,27 @@ func (l LoginPage) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 	crestD0 := map[int]any{}
 	crestP0 := crestTrack.Prefix()
 	_ = crestP0
+	if crestTrack.Dirty() {
+		crestD0[0] = crest.AttrValue(crest.AssetURL(ctx, "img/favicon.svg"))
+	}
 	if crestTrack.Dirty("Error") {
-		crestD0[0] = nil
+		crestD0[1] = nil
 		if l.Error != "" {
 			crestD1 := map[int]any{}
-			crestP1 := crestP0 + "0."
+			crestP1 := crestP0 + "1."
 			_ = crestP1
 			crestD1[0] = l.Error
-			crestD0[0] = &slot.Rendered{Template: crestTplLoginPage0, Dynamic: crestD1}
+			crestD0[1] = &slot.Rendered{Template: crestTplLoginPage0, Dynamic: crestD1}
 		}
 	}
 	if crestTrack.Dirty("CSRF") {
-		crestD0[1] = crest.AttrValue(l.CSRF)
+		crestD0[2] = crest.AttrValue(l.CSRF)
 	}
 	if crestTrack.Dirty("Next") {
-		crestD0[2] = crest.AttrValue(l.Next)
+		crestD0[3] = crest.AttrValue(l.Next)
 	}
 	if crestTrack.Dirty("Email") {
-		crestD0[3] = crest.AttrValue(l.Email)
+		crestD0[4] = crest.AttrValue(l.Email)
 	}
 	return slot.Rendered{Template: crestTplLoginPage1, Dynamic: crestD0, Signals: nil, Handlers: nil}
 }
