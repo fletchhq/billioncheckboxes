@@ -18,7 +18,7 @@ Read when a change adds, configures, or writes a Crest element plugin.
 ## Registered elements
 
 <!-- fletch:report elements -->
-Run `fletch inspect ax_inspect --json` (section `elements`) to list them.
+- `<f:icon>` (static_or_runtime): name string (required), class string, size int, stroke float64
 <!-- fletch:report-end -->
 
 ## Tools

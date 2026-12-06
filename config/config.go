@@ -28,11 +28,12 @@ type Config struct {
 	Database DatabaseConfig `yaml:"database"`
 	Mail     MailConfig     `yaml:"mail"`
 	Storage  StorageConfig  `yaml:"storage"`
+	Grid     GridConfig     `yaml:"grid"`
 }
 
 // AppConfig is the app section.
 type AppConfig struct {
-	Name string `yaml:"name" env:"APP_NAME" default:"billioncheckboxes"`
+	Name string `yaml:"name" env:"APP_NAME" default:"One Billion Checkboxes"`
 	URL  string `yaml:"url" env:"APP_URL" default:"http://localhost:3000"`
 }
 
@@ -46,6 +47,21 @@ type DatabaseConfig struct {
 	AutoMigrate bool `yaml:"auto_migrate" env:"DATABASE_AUTO_MIGRATE" default:"true"`
 	// MigrationsDir holds the *.sql migrations.
 	MigrationsDir string `yaml:"migrations_dir" env:"MIGRATIONS_DIR" default:"database/migrations"`
+}
+
+// GridConfig is the grid section: the memory-mapped grid file.
+type GridConfig struct {
+	// Path is the grid file. In production it must be on a persistent
+	// volume, and only one process may have it open.
+	Path string `yaml:"path" env:"GRID_PATH" default:"storage/grid.obc"`
+	// SyncInterval is how often the grid is flushed to disk: the most a
+	// host crash can lose. A process crash loses nothing.
+	SyncInterval fconfig.Duration `yaml:"sync_interval" env:"GRID_SYNC_INTERVAL" default:"5s"`
+	// LockTimeout is how long start waits for the previous process to
+	// release the grid file during a deploy.
+	LockTimeout fconfig.Duration `yaml:"lock_timeout" env:"GRID_LOCK_TIMEOUT" default:"30s"`
+	// AuditInterval is how often the counters are checked against the bits.
+	AuditInterval fconfig.Duration `yaml:"audit_interval" env:"GRID_AUDIT_INTERVAL" default:"1m"`
 }
 
 // MailConfig is the mail section.

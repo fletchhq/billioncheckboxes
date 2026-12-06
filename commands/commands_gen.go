@@ -9,9 +9,7 @@ import (
 
 // All returns every command declared in this package.
 func All() []cli.Command {
-	return []cli.Command{
-		Hello(),
-	}
+	return nil
 }
 
 // Register adds every command in this package to a.

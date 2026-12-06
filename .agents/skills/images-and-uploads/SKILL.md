@@ -17,7 +17,7 @@ Read when a change renders an image, adds a preset, or accepts an upload.
 ## Image presets
 
 <!-- fletch:report presets -->
-Run `fletch inspect ax_inspect --json` (section `images`) to list them.
+No presets are defined.
 <!-- fletch:report-end -->
 
 ## Tools

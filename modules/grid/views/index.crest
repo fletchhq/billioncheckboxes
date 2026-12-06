@@ -1,0 +1,7 @@
+<layouts.App title="One Billion Checkboxes">
+  <slot:head><meta name="description" content="A live grid of 1,073,741,824 checkboxes that anyone can check."></slot:head>
+  <section class="grid-intro">
+    <h1>One Billion Checkboxes</h1>
+    <p><strong>{i.CheckedText()}</strong> of 1,073,741,824 boxes checked.</p>
+  </section>
+</layouts.App>

@@ -11,7 +11,7 @@ import (
 
 	"github.com/fletchhq/billioncheckboxes/commands"
 	"github.com/fletchhq/billioncheckboxes/config"
-	"github.com/fletchhq/billioncheckboxes/modules/home"
+	"github.com/fletchhq/billioncheckboxes/modules/grid"
 )
 
 // App builds the app from the environment, or exits when it cannot.
@@ -41,8 +41,15 @@ func New(cfg config.Config, opts ...fletch.Option) (*fletch.App, error) {
 	if err != nil {
 		return nil, fmt.Errorf("storage: %w", err)
 	}
+	gridMod := grid.New(grid.Options{
+		Path:          cfg.Grid.Path,
+		SyncInterval:  cfg.Grid.SyncInterval.Duration(),
+		LockTimeout:   cfg.Grid.LockTimeout.Duration(),
+		AuditInterval: cfg.Grid.AuditInterval.Duration(),
+	})
 	base := []fletch.Option{
 		fletch.WithDB(db.StdDB()),
+		fletch.WithPinger("grid", gridMod),
 		fletch.WithCommands(commands.All()...),
 	}
 	if disks != nil {
@@ -62,7 +69,7 @@ func New(cfg config.Config, opts ...fletch.Option) (*fletch.App, error) {
 	}
 	disks.mount(app)
 	if err := app.Mount(
-		home.New(db, "billioncheckboxes"),
+		gridMod,
 	); err != nil {
 		return nil, fmt.Errorf("mount modules: %w", err)
 	}

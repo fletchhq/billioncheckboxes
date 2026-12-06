@@ -1,4 +1,4 @@
-package home
+package grid
 
 import (
 	"net/http"
@@ -8,5 +8,5 @@ import (
 )
 
 func (m *Module) routes(a *fletch.App) {
-	a.Router().Handle(http.MethodGet, "/", http.HandlerFunc(m.index), router.WithName("home.index"))
+	a.Router().Handle(http.MethodGet, "/", http.HandlerFunc(m.index), router.WithName("grid.index"))
 }

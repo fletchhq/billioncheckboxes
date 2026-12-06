@@ -66,7 +66,13 @@ Use the CLI form: it works the same in every client. The MCP tool of the same na
 
 ### Active setup
 
-- Modules: `home`
+- Modules: `grid`
+- Subsystems: assets=assets.default, auth=auth.noauth, cache=cache.memory, images=images.local, mailer=mail.outbox, pubsub=pubsub.memory, quiver=quiver.sqlite, sessions=auth.dbsessions, storage=storage.signed
+- Config environment: `development` (5 files)
+- Storage disks: `local` (storage.signed, default)
+- Elements: `<f:icon>`
+- Image presets: none
+- App commands: `grid`
 
 ### Skills
 
@@ -85,3 +91,13 @@ Use the CLI form: it works the same in every client. The MCP tool of the same na
 - `.agents/skills/storage/SKILL.md`: Use when storing files or uploads, adding a storage disk, or serving stored objects.
 - `.agents/skills/testing/SKILL.md`: Use when writing or running tests for routes, Live pages, jobs, events, mail, or admin panels.
 <!-- fletch:end -->
+
+## One Billion Checkboxes
+
+The design is the Architecture & Wire-Protocol RFC (Roost workspace `wsi_4145f543726c438993f50a1a3c29777d`).
+
+- `modules/grid/engine` is pure Go and imports nothing from Fletch. It is unix-only (`mmap`, `flock`); Windows is not supported.
+- The bits and the L6–L9/root counters live in the `MAP_SHARED` mapping of `storage/grid.obc`, off the Go heap. Never copy them onto the heap.
+- `Grid.Set` is set-to-value and must stay at 0 allocs/op (`TestSetDoesNotAllocate`). Bit write first, then counters, then the dirty mark.
+- No `Grid` call may run during or after `Store.Close`; the hub must stop its writers first.
+- Checks: `CGO_ENABLED=0 go test -race ./...`, `fletch check`, `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build ./...`. Fuzz: `go test -run '^$' -fuzz FuzzSet ./modules/grid/engine`. Benchmarks: `go test -run '^$' -bench . ./modules/grid/engine`.

@@ -2,6 +2,7 @@ package tests
 
 import (
 	"context"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -25,24 +26,33 @@ func start(t *testing.T, tk *testkit.TK) {
 	t.Cleanup(func() { cancel(); <-done })
 }
 
-func TestAppServesTheHomePage(t *testing.T) {
+// testConfig is a test configuration with an in-memory database and a grid
+// file of its own.
+func testConfig(t *testing.T) config.Config {
+	cfg := config.Config{Env: "test"}
+	cfg.Database = config.DatabaseConfig{URL: ":memory:", AutoMigrate: true, MigrationsDir: "../database/migrations"}
+	cfg.Grid = config.GridConfig{Path: filepath.Join(t.TempDir(), "grid.obc")}
+	return cfg
+}
+
+func TestAppServesTheGridPage(t *testing.T) {
 	tk := testkit.NewFor(t, func(d testkit.Deps) (*fletch.App, error) {
-		cfg := config.Config{Env: "test"}
-		cfg.Database = config.DatabaseConfig{URL: ":memory:", AutoMigrate: true, MigrationsDir: "../database/migrations"}
-		return bootstrap.New(cfg, d.Options()...)
+		return bootstrap.New(testConfig(t), d.Options()...)
 	})
 	start(t, tk)
 	body := tk.Get("/").RequireStatus(200).Text()
-	if !strings.Contains(body, "Welcome to billioncheckboxes") {
-		t.Fatalf("home page = %q", body)
+	if !strings.Contains(body, "<strong>0</strong> of 1,073,741,824 boxes checked") {
+		t.Fatalf("grid page = %q", body)
+	}
+	if ready := tk.Get("/readyz").RequireStatus(200).Text(); !strings.Contains(ready, `"grid"`) {
+		t.Fatalf("/readyz does not report the grid: %s", ready)
 	}
 }
 
 func TestSignedStorageRoundTrip(t *testing.T) {
 	root := t.TempDir()
 	tk := testkit.NewFor(t, func(d testkit.Deps) (*fletch.App, error) {
-		cfg := config.Config{Env: "test"}
-		cfg.Database = config.DatabaseConfig{URL: ":memory:", AutoMigrate: true, MigrationsDir: "../database/migrations"}
+		cfg := testConfig(t)
 		cfg.Storage = config.StorageConfig{Default: "local", Disks: map[string]config.DiskConfig{
 			"local": {Driver: "local", Root: root, URL: "/_fletch/storage/local", SigningSecret: fconfig.NewSecret("test-signing-secret")},
 		}}

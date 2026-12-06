@@ -1,19 +1,19 @@
-package home
+package grid
 
 import (
 	"net/http"
 	"strings"
 
-	"github.com/fletchhq/billioncheckboxes/modules/home/views"
+	"github.com/fletchhq/billioncheckboxes/modules/grid/views"
 )
 
 func (m *Module) index(w http.ResponseWriter, r *http.Request) {
-	notes, err := m.svc.Recent(r.Context(), 10)
-	if err != nil {
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+	s := m.current()
+	if s == nil {
+		http.Error(w, "the grid is not open", http.StatusServiceUnavailable)
 		return
 	}
-	page := views.Index{Name: m.svc.Name(), Notes: notes}
+	page := views.Index{Checked: s.Grid().Count()}
 	var b strings.Builder
 	if err := page.Render(r.Context(), &b); err != nil {
 		http.Error(w, "internal server error", http.StatusInternalServerError)

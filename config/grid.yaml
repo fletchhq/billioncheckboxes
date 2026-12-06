@@ -1,0 +1,7 @@
+# Mounted under "grid". The grid file is 129 MiB, memory-mapped. In
+# production it lives on the persistent volume mounted at storage/, and only
+# one process may have it open (deploy stop-first).
+path: storage/grid.obc
+sync_interval: 5s
+lock_timeout: 30s
+audit_interval: 1m

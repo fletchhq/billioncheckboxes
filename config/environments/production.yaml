@@ -1,5 +1,5 @@
 # Merged over the base files when FLETCH_ENV or APP_ENV is production.
 app:
-  url: ${APP_URL:?set APP_URL to the public https URL}
+  url: ${APP_URL:-https://obc.wtz.nz}
 database:
   auto_migrate: false
