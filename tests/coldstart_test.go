@@ -63,9 +63,9 @@ func freeAddr(t *testing.T) string {
 }
 
 // startApp runs bin from the repository root with its grid and database in
-// data, and returns once /readyz answers 200, with the time that took from
-// exec.
-func startApp(t *testing.T, bin, data string) (*server, time.Duration) {
+// data, plus env, and returns once /readyz answers 200, with the time that
+// took from exec.
+func startApp(t *testing.T, bin, data string, env ...string) (*server, time.Duration) {
 	t.Helper()
 	s := &server{out: &syncBuffer{}, addr: freeAddr(t)}
 	s.cmd = exec.Command(bin, "serve")
@@ -76,6 +76,7 @@ func startApp(t *testing.T, bin, data string) (*server, time.Duration) {
 		"DATABASE_URL="+filepath.Join(data, "app.db"),
 		"FLETCH_DEV=", "FLETCH_ENV=",
 	)
+	s.cmd.Env = append(s.cmd.Env, env...)
 	s.cmd.Stdout, s.cmd.Stderr = s.out, s.out
 	client := &http.Client{Timeout: 200 * time.Millisecond}
 	begin := time.Now()

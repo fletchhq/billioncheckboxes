@@ -2,7 +2,9 @@ package grid
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"path/filepath"
@@ -11,15 +13,18 @@ import (
 	"github.com/fletchhq/fletch/cli"
 
 	"github.com/fletchhq/billioncheckboxes/modules/grid/engine"
+	"github.com/fletchhq/billioncheckboxes/modules/grid/loadtest"
 )
 
-const gridUsage = `grid stats | audit | snapshot [<file>] | restore <file>`
+const gridUsage = `grid stats | audit | snapshot [<file>] | restore <file> | loadtest [flags]`
 
 func (m *Module) command() cli.Command {
+	lt := &loadtestFlags{}
 	return cli.Command{
 		Name:    "grid",
-		Summary: "Inspect, audit, back up, or restore the grid file",
+		Summary: "Inspect, audit, back up, or restore the grid file, or load-test a server",
 		Usage:   gridUsage,
+		Flags:   lt.define,
 		Run: func(ctx context.Context, c *cli.Context) error {
 			switch c.Arg(0) {
 			case "stats":
@@ -28,6 +33,8 @@ func (m *Module) command() cli.Command {
 				return m.audit(c.Stdout)
 			case "snapshot":
 				return m.snapshot(c.Stdout, c.Arg(1))
+			case "loadtest":
+				return lt.run(ctx, c)
 			case "restore":
 				if c.NArg() != 2 {
 					return &cli.ExitError{Code: 2, Err: errors.New("usage: grid restore <file>")}
@@ -102,4 +109,50 @@ func (m *Module) snapshot(w io.Writer, dst string) error {
 	}
 	_, err = fmt.Fprintf(w, "wrote %s\n", dst)
 	return err
+}
+
+// loadtestFlags are the flags of grid loadtest. The cli declares them on
+// the grid command's FlagSet before Run.
+type loadtestFlags struct {
+	o                     loadtest.Options
+	hotTX, hotTY, hotSide uint
+	asJSON                bool
+}
+
+func (f *loadtestFlags) define(fs *flag.FlagSet) {
+	fs.StringVar(&f.o.URL, "url", "http://127.0.0.1:8080", "loadtest: server base URL")
+	fs.IntVar(&f.o.Conns, "conns", 1000, "loadtest: simulated viewers")
+	fs.Float64Var(&f.o.Hot, "hot", 0.2, "loadtest: share of viewers that toggle in the hot area")
+	fs.Float64Var(&f.o.Overview, "overview", 0.3, "loadtest: share of viewers at density zoom")
+	fs.IntVar(&f.o.Abusers, "abusers", 0, "loadtest: extra viewers that toggle past the rate limit")
+	fs.Float64Var(&f.o.AbuseRate, "abuse-rate", 50, "loadtest: toggles per second per abuser")
+	fs.Float64Var(&f.o.ToggleRate, "rate", 8, "loadtest: toggles per second per hot viewer")
+	fs.UintVar(&f.hotTX, "hot-tx", 254, "loadtest: hot area's first tile column")
+	fs.UintVar(&f.hotTY, "hot-ty", 254, "loadtest: hot area's first tile row")
+	fs.UintVar(&f.hotSide, "hot-side", 4, "loadtest: hot area's side in tiles")
+	fs.DurationVar(&f.o.Churn, "churn", 3*time.Second, "loadtest: how often hot and overview viewers move")
+	fs.DurationVar(&f.o.Reconnect, "reconnect", 0, "loadtest: mean time between a viewer's reconnects; 0 keeps connections")
+	fs.DurationVar(&f.o.Ramp, "ramp", 10*time.Second, "loadtest: time over which viewers connect")
+	fs.DurationVar(&f.o.Duration, "duration", 30*time.Second, "loadtest: measured time after the ramp")
+	fs.IntVar(&f.o.ConnsPerIP, "conns-per-ip", 0, "loadtest: viewers per synthetic X-Forwarded-For address; the server must trust this host as a proxy")
+	fs.BoolVar(&f.asJSON, "json", false, "loadtest: print the report as JSON")
+}
+
+func (f *loadtestFlags) run(ctx context.Context, c *cli.Context) error {
+	if f.hotSide == 0 || f.hotTX+f.hotSide > 512 || f.hotTY+f.hotSide > 512 {
+		return &cli.ExitError{Code: 2, Err: errors.New("the hot area must lie inside the 512 × 512 tiles")}
+	}
+	o := f.o
+	o.HotTX, o.HotTY, o.HotSide = uint16(f.hotTX), uint16(f.hotTY), uint16(f.hotSide)
+	rep, err := loadtest.Run(ctx, o, c.Stderr)
+	if err != nil {
+		return err
+	}
+	if f.asJSON {
+		enc := json.NewEncoder(c.Stdout)
+		enc.SetIndent("", "  ")
+		return enc.Encode(rep)
+	}
+	rep.Print(c.Stdout)
+	return nil
 }

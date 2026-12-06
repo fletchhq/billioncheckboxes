@@ -3,3 +3,5 @@ app:
   url: ${APP_URL:-https://obc.wtz.nz}
 database:
   auto_migrate: false
+grid:
+  origins: [obc.wtz.nz]

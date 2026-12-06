@@ -3,6 +3,7 @@ module github.com/fletchhq/billioncheckboxes
 go 1.27
 
 require (
+	github.com/coder/websocket v1.8.15
 	github.com/fletchhq/fletch v0.3.0
 	github.com/fletchhq/fletch/assets v0.3.0
 	github.com/fletchhq/fletch/cli v0.3.0
@@ -18,7 +19,6 @@ require (
 )
 
 require (
-	github.com/coder/websocket v1.8.15 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/fletchhq/fletch/alpine v0.3.0 // indirect
 	github.com/fletchhq/fletch/audit v0.3.0 // indirect

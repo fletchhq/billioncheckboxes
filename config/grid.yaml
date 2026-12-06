@@ -5,3 +5,16 @@ path: storage/grid.obc
 sync_interval: 5s
 lock_timeout: 30s
 audit_interval: 1m
+
+# /ws: join tickets, origins, and limits. Set ticket_secret in encrypted
+# credentials (grid.ticket_secret) for production.
+ticket_ttl: 10m
+upgrades_per_minute: 30
+tick_hz: 20
+max_conns: 15000
+max_conns_per_ip: 8
+toggle_rate: 10
+toggle_burst: 20
+ip_toggle_rate: 20
+ip_toggle_burst: 40
+global_toggle_rate: 20000

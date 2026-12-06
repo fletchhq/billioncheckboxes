@@ -1,0 +1,10 @@
+{"vectors": [
+  {"name":"viewport main lod 0","hex":"10000a000000fa00fb0009010601","frames":[{"lod":0,"op":"VIEWPORT","slot":0,"x0":250,"x1":265,"y0":251,"y1":262}]},
+  {"name":"viewport minimap lod 7","hex":"10000a0001070000000003000300","frames":[{"lod":7,"op":"VIEWPORT","slot":1,"x0":0,"x1":3,"y0":0,"y1":3}]},
+  {"name":"viewport clear","hex":"10000a0000000100000000000000","frames":[{"lod":0,"op":"VIEWPORT","slot":0,"x0":1,"x1":0,"y0":0,"y1":0}]},
+  {"name":"toggle on","hex":"110008000100020001000300","frames":[{"cseq":3,"op":"TOGGLE","v":1,"x":1,"y":2}]},
+  {"name":"toggle off at the far corner","hex":"11000800ff7fff7f0000ffff","frames":[{"cseq":65535,"op":"TOGGLE","v":0,"x":32767,"y":32767}]},
+  {"name":"ping","hex":"1200040004030201","frames":[{"op":"PING","t":16909060}]},
+  {"name":"resync","hex":"1300060003003f000100","frames":[{"lod":3,"op":"RESYNC","tx":63,"ty":1}]},
+  {"name":"batch of two","hex":"1200040001000000110008000300040000000000","frames":[{"op":"PING","t":1},{"cseq":0,"op":"TOGGLE","v":0,"x":3,"y":4}]}
+]}

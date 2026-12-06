@@ -62,6 +62,35 @@ type GridConfig struct {
 	LockTimeout fconfig.Duration `yaml:"lock_timeout" env:"GRID_LOCK_TIMEOUT" default:"30s"`
 	// AuditInterval is how often the counters are checked against the bits.
 	AuditInterval fconfig.Duration `yaml:"audit_interval" env:"GRID_AUDIT_INTERVAL" default:"1m"`
+
+	// TicketSecret signs the /ws join tickets; at least 32 bytes. Required
+	// in production; elsewhere an empty one is replaced by a random
+	// secret at boot.
+	TicketSecret fconfig.Secret `yaml:"ticket_secret" env:"GRID_TICKET_SECRET"`
+	// TicketTTL is how long a join ticket works.
+	TicketTTL fconfig.Duration `yaml:"ticket_ttl" env:"GRID_TICKET_TTL" default:"10m"`
+	// Origins are the browser origins allowed to open /ws besides the
+	// page's own host, as host patterns such as obc.wtz.nz.
+	Origins []string `yaml:"origins" env:"GRID_ORIGINS"`
+	// TrustedProxies are the CIDRs whose X-Forwarded-For names the client,
+	// such as the reverse proxy's network. Empty trusts no header.
+	TrustedProxies []string `yaml:"trusted_proxies" env:"GRID_TRUSTED_PROXIES"`
+	// UpgradesPerMinute limits /ws and /ws-ticket requests per IPv4
+	// address or IPv6 /64.
+	UpgradesPerMinute int `yaml:"upgrades_per_minute" env:"GRID_UPGRADES_PER_MINUTE" default:"30"`
+	// TickHz is the fanout rate of changed tiles.
+	TickHz int `yaml:"tick_hz" env:"GRID_TICK_HZ" default:"20"`
+	// MaxConns and MaxConnsPerIP cap open connections, server-wide and per
+	// address.
+	MaxConns      int `yaml:"max_conns" env:"GRID_MAX_CONNS" default:"15000"`
+	MaxConnsPerIP int `yaml:"max_conns_per_ip" env:"GRID_MAX_CONNS_PER_IP" default:"8"`
+	// Toggle limits per second, with bursts, per connection, per address,
+	// and server-wide.
+	ToggleRate       int `yaml:"toggle_rate" env:"GRID_TOGGLE_RATE" default:"10"`
+	ToggleBurst      int `yaml:"toggle_burst" env:"GRID_TOGGLE_BURST" default:"20"`
+	IPToggleRate     int `yaml:"ip_toggle_rate" env:"GRID_IP_TOGGLE_RATE" default:"20"`
+	IPToggleBurst    int `yaml:"ip_toggle_burst" env:"GRID_IP_TOGGLE_BURST" default:"40"`
+	GlobalToggleRate int `yaml:"global_toggle_rate" env:"GRID_GLOBAL_TOGGLE_RATE" default:"20000"`
 }
 
 // MailConfig is the mail section.

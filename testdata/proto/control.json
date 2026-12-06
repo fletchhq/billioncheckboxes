@@ -1,0 +1,11 @@
+{"vectors": [
+  {"name":"hello","hex":"800120000100060f091401004d0000000a001400c00010000028f129a2010000eeffc000","frames":[{"buildId":12648430,"connId":77,"flags":1,"helloFlags":0,"maxLod":9,"maxTilesMain":192,"maxTilesMini":16,"op":"HELLO","proto":1,"serverUnixMs":1796000000000,"statsHz":1,"tickHz":20,"tileBits":6,"toggleBurst":20,"toggleRate":10,"worldBits":15}]},
+  {"name":"ack applied","hex":"8301040003000001","frames":[{"cseq":3,"cur":1,"flags":1,"op":"ACK","status":0}]},
+  {"name":"ack rate limited","hex":"8301040004000200","frames":[{"cseq":4,"cur":0,"flags":1,"op":"ACK","status":2}]},
+  {"name":"stats","hex":"8400440040e20100b6030000b0040000a00f0000000040010000000000000003000000000000400b00000000d200000021000000920900008051010004100000404b4c0077010200","frames":[{"checked":123456,"clicksPerSec":950,"cpuPermille":375,"egressBps":5000000,"evictions":2,"flags":0,"gcPauseP99Us":210,"goroutines":2450,"heapAlloc":20971520,"memTotal":50331648,"numGC":33,"op":"STATS","peakViewers":4000,"rss":188743680,"tickP99Us":4100,"uptimeS":86400,"viewers":1200}]},
+  {"name":"hotspots","hex":"850014000200000000010001400628000100020010000000","frames":[{"flags":0,"op":"HOTSPOTS","spots":[[256,256,1600,40],[1,2,16,0]]}]},
+  {"name":"sparks","hex":"86000c0002000000004001400000ff7f","frames":[{"flags":0,"op":"SPARKS","sparks":[[16384,16385],[0,32767]]}]},
+  {"name":"pong","hex":"87010c00d20400007b28f129a2010000","frames":[{"flags":1,"op":"PONG","serverUnixMs":1796000000123,"t":1234}]},
+  {"name":"notice restarting","hex":"880111000100d00700000a72657374617274696e67","frames":[{"code":1,"flags":1,"msg":"restarting","op":"NOTICE","retryAfterMs":2000}]},
+  {"name":"batch with an unknown op","hex":"8301040001000000f0000100aa87010c00020000000000000000000000","frames":[{"cseq":1,"cur":0,"flags":1,"op":"ACK","status":0},{"flags":1,"op":"PONG","serverUnixMs":0,"t":2}]}
+]}

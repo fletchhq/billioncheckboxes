@@ -4,6 +4,7 @@ package bootstrap
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 
@@ -12,6 +13,7 @@ import (
 	"github.com/fletchhq/billioncheckboxes/commands"
 	"github.com/fletchhq/billioncheckboxes/config"
 	"github.com/fletchhq/billioncheckboxes/modules/grid"
+	"github.com/fletchhq/billioncheckboxes/modules/grid/hub"
 )
 
 // App builds the app from the environment, or exits when it cannot.
@@ -41,11 +43,30 @@ func New(cfg config.Config, opts ...fletch.Option) (*fletch.App, error) {
 	if err != nil {
 		return nil, fmt.Errorf("storage: %w", err)
 	}
+	gc := cfg.Grid
+	if cfg.Production() && gc.TicketSecret.IsEmpty() {
+		return nil, errors.New("grid.ticket_secret is required in production (set it in encrypted credentials or GRID_TICKET_SECRET)")
+	}
 	gridMod := grid.New(grid.Options{
-		Path:          cfg.Grid.Path,
-		SyncInterval:  cfg.Grid.SyncInterval.Duration(),
-		LockTimeout:   cfg.Grid.LockTimeout.Duration(),
-		AuditInterval: cfg.Grid.AuditInterval.Duration(),
+		Path:              gc.Path,
+		SyncInterval:      gc.SyncInterval.Duration(),
+		LockTimeout:       gc.LockTimeout.Duration(),
+		AuditInterval:     gc.AuditInterval.Duration(),
+		TicketSecret:      []byte(gc.TicketSecret.Expose()),
+		TicketTTL:         gc.TicketTTL.Duration(),
+		TrustedProxies:    gc.TrustedProxies,
+		UpgradesPerMinute: gc.UpgradesPerMinute,
+		Hub: hub.Config{
+			TickHz:           gc.TickHz,
+			MaxConns:         gc.MaxConns,
+			MaxConnsPerIP:    gc.MaxConnsPerIP,
+			ToggleRate:       gc.ToggleRate,
+			ToggleBurst:      gc.ToggleBurst,
+			IPToggleRate:     gc.IPToggleRate,
+			IPToggleBurst:    gc.IPToggleBurst,
+			GlobalToggleRate: gc.GlobalToggleRate,
+			OriginPatterns:   gc.Origins,
+		},
 	})
 	base := []fletch.Option{
 		fletch.WithDB(db.StdDB()),
