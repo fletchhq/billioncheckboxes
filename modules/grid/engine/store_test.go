@@ -31,7 +31,7 @@ func applyOps(g *Grid, m model, seed uint64, n int) {
 	r := rand.New(rand.NewPCG(seed, 3))
 	for range n {
 		p, v := randomPoint(r), r.IntN(3) != 0
-		g.Set(p.X, p.Y, v)
+		_, _, _ = g.Set(p.X, p.Y, v)
 		m.set(p, v)
 	}
 }
@@ -52,7 +52,7 @@ func TestCleanRestartSkipsTheRebuild(t *testing.T) {
 	}
 
 	s = openStore(t, path)
-	defer s.Close()
+	defer func() { _ = s.Close() }()
 	info := s.Info()
 	if info.Created || !info.WasClean || info.Rebuilt || info.BootCount != 2 || info.LastClean.IsZero() {
 		t.Fatalf("clean reopen: %+v", info)
@@ -71,7 +71,7 @@ func corrupt(t *testing.T, path string, fix func(hdr []byte)) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	hdr := make([]byte, headerSize)
 	if _, err := f.ReadAt(hdr, 0); err != nil {
 		t.Fatal(err)
@@ -117,7 +117,7 @@ func TestDirtyFileRebuildsTheCounters(t *testing.T) {
 			corrupt(t, path, c.fix)
 
 			s = openStore(t, path)
-			defer s.Close()
+			defer func() { _ = s.Close() }()
 			if info := s.Info(); info.WasClean || !info.Rebuilt {
 				t.Fatalf("dirty reopen: %+v", info)
 			}
@@ -129,7 +129,7 @@ func TestDirtyFileRebuildsTheCounters(t *testing.T) {
 func TestOpenRefusesForeignAndMisSizedFiles(t *testing.T) {
 	dir := t.TempDir()
 	short := filepath.Join(dir, "short.obc")
-	os.WriteFile(short, []byte("hello"), 0o644)
+	_ = os.WriteFile(short, []byte("hello"), 0o644)
 	if _, err := Open(short, WithLockTimeout(0)); err == nil {
 		t.Fatal("opened a 5-byte file")
 	}
@@ -155,11 +155,11 @@ func TestSecondOpenIsLockedOut(t *testing.T) {
 	if err := Restore(path, path); !errors.Is(err, ErrLocked) {
 		t.Fatalf("Restore onto an open grid: err %v, want ErrLocked", err)
 	}
-	s.Close()
+	_ = s.Close()
 	if err := s.Ping(t.Context()); !errors.Is(err, ErrClosed) {
 		t.Fatalf("Ping after Close = %v", err)
 	}
-	openStore(t, path).Close()
+	_ = openStore(t, path).Close()
 }
 
 func TestSnapshotAndRestore(t *testing.T) {
@@ -174,7 +174,7 @@ func TestSnapshotAndRestore(t *testing.T) {
 		}
 	}
 	applyOps(s.Grid(), model{}, 4, 30_000) // changes after the snapshot
-	s.Close()
+	_ = s.Close()
 
 	for _, name := range []string{"snap.obc", "backups/snap.obc.gz"} {
 		t.Run(name, func(t *testing.T) {
@@ -182,7 +182,7 @@ func TestSnapshotAndRestore(t *testing.T) {
 				t.Fatal(err)
 			}
 			s := openStore(t, path)
-			defer s.Close()
+			defer func() { _ = s.Close() }()
 			if !s.Info().Rebuilt {
 				t.Fatalf("a restored snapshot must rebuild its counters: %+v", s.Info())
 			}
@@ -197,20 +197,20 @@ func TestSnapshotAndRestore(t *testing.T) {
 func TestOpenReadOnlySeesALiveGrid(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "grid.obc")
 	s := openStore(t, path)
-	defer s.Close()
-	s.Grid().Set(100, 200, true)
+	defer func() { _ = s.Close() }()
+	_, _, _ = s.Grid().Set(100, 200, true)
 	ro, err := OpenReadOnly(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer ro.Close()
+	defer func() { _ = ro.Close() }()
 	if !ro.Grid().Get(100, 200) || ro.Grid().Count() != 1 || ro.Info().WasClean {
 		t.Fatalf("read-only view: get %v, count %d, info %+v", ro.Grid().Get(100, 200), ro.Grid().Count(), ro.Info())
 	}
 	if _, _, err := ro.Grid().Set(1, 1, true); !errors.Is(err, ErrFrozen) {
 		t.Fatalf("Set on a read-only grid: %v", err)
 	}
-	s.Grid().Set(101, 200, true)
+	_, _, _ = s.Grid().Set(101, 200, true)
 	if !ro.Grid().Get(101, 200) {
 		t.Fatal("read-only view missed a write through the shared mapping")
 	}
@@ -252,7 +252,7 @@ func crashHelper(spec string) int {
 	r := rand.New(rand.NewPCG(seed+1, 5))
 	for {
 		p := randomPoint(r)
-		g.Set(p.X, p.Y, r.IntN(2) == 0)
+		_, _, _ = g.Set(p.X, p.Y, r.IntN(2) == 0)
 	}
 }
 
@@ -268,7 +268,7 @@ func startCrashHelper(t *testing.T, path string, seed uint64, ops int) *exec.Cmd
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { cmd.Process.Kill(); cmd.Wait() })
+	t.Cleanup(func() { _ = cmd.Process.Kill(); _ = cmd.Wait() })
 	if ops >= 0 {
 		line, err := bufio.NewReader(out).ReadString('\n')
 		if err != nil || line != "applied\n" {
@@ -293,7 +293,7 @@ func TestSIGKILLLosesNothing(t *testing.T) {
 	}
 
 	s := openStore(t, path)
-	defer s.Close()
+	defer func() { _ = s.Close() }()
 	info := s.Info()
 	if info.WasClean || !info.Rebuilt {
 		t.Fatalf("after SIGKILL: %+v", info)
@@ -312,8 +312,8 @@ func TestSIGKILLMidWriteRebuildsExactly(t *testing.T) {
 	for round := range 3 {
 		cmd := startCrashHelper(t, path, uint64(20+round), -1)
 		time.Sleep(time.Duration(30+round*40) * time.Millisecond)
-		cmd.Process.Signal(syscall.SIGKILL)
-		cmd.Wait()
+		_ = cmd.Process.Signal(syscall.SIGKILL)
+		_ = cmd.Wait()
 		s := openStore(t, path)
 		if !s.Info().Rebuilt {
 			t.Fatalf("round %d: no rebuild after SIGKILL: %+v", round, s.Info())
@@ -321,17 +321,17 @@ func TestSIGKILLMidWriteRebuildsExactly(t *testing.T) {
 		if r := s.Grid().Verify(); !r.OK() || r.Checked == 0 {
 			t.Fatalf("round %d: %+v", round, r)
 		}
-		s.Close()
+		_ = s.Close()
 	}
 }
 
 func TestGridLivesOffTheGoHeap(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "grid.obc")
 	s := openStore(t, path)
-	defer s.Close()
+	defer func() { _ = s.Close() }()
 	g := s.Grid()
 	for i := range uint16(10_000) {
-		g.Set(i, i, true)
+		_, _, _ = g.Set(i, i, true)
 	}
 	if r := g.Verify(); !r.OK() { // touches every page of the bitset
 		t.Fatal(r.Drift)

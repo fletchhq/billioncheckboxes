@@ -78,7 +78,7 @@ func TestAuditorUnderLoadRepairsNothing(t *testing.T) {
 					return
 				default:
 				}
-				g.Set(uint16(r.IntN(256)), uint16(r.IntN(256)), r.IntN(2) == 0)
+				_, _, _ = g.Set(uint16(r.IntN(256)), uint16(r.IntN(256)), r.IntN(2) == 0)
 			}
 		})
 	}
@@ -102,7 +102,7 @@ func TestAuditorUnderLoadRepairsNothing(t *testing.T) {
 func TestAuditorRepairsDriftOnTheSecondSweep(t *testing.T) {
 	g := newMemGrid(t)
 	for i := range uint16(500) {
-		g.Set(i*13%Side, i*7, true)
+		_, _, _ = g.Set(i*13%Side, i*7, true)
 	}
 	tile := TileOf(13, 7)
 	g.l6[tile].Add(5)
@@ -170,10 +170,10 @@ func TestHotspotsRankDecayAndMerge(t *testing.T) {
 func TestHotspotsFromGridHeat(t *testing.T) {
 	g := newMemGrid(t)
 	for i := range uint16(40) {
-		g.Set(i, 0, true) // tile 0
+		_, _, _ = g.Set(i, 0, true) // tile 0
 	}
 	for i := range uint16(4) {
-		g.Set(5000+i, 5000, true)
+		_, _, _ = g.Set(5000+i, 5000, true)
 	}
 	now := time.Now()
 	h := NewHotspots(64)

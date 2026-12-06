@@ -53,7 +53,7 @@ func Open(path string, opts ...Option) (*Store, error) {
 	}
 	s, err := openFile(path, f, o)
 	if err != nil {
-		f.Close()
+		_ = f.Close()
 		return nil, fmt.Errorf("open grid %s: %w", path, err)
 	}
 	s.info.OpenTime = time.Since(start)
@@ -95,7 +95,7 @@ func openFile(path string, f *os.File, o options) (*Store, error) {
 	case errors.Is(err, errBadCRC):
 		h.flags &^= flagClean
 	case err != nil:
-		unix.Munmap(mem)
+		_ = unix.Munmap(mem)
 		return nil, err
 	}
 	s.info.WasClean = h.clean()
@@ -110,7 +110,7 @@ func openFile(path string, f *os.File, o options) (*Store, error) {
 	s.info.BootCount = h.bootCount
 	h.put(mem[:headerSize])
 	if err := unix.Msync(mem[:headerSize], unix.MS_SYNC); err != nil {
-		unix.Munmap(mem)
+		_ = unix.Munmap(mem)
 		return nil, fmt.Errorf("msync header: %w", err)
 	}
 	return s, nil
@@ -154,7 +154,7 @@ func OpenReadOnly(path string) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	st, err := f.Stat()
 	if err != nil {
 		return nil, err
@@ -168,7 +168,7 @@ func OpenReadOnly(path string) (*Store, error) {
 	}
 	h, err := readHeader(mem)
 	if err != nil && !errors.Is(err, errBadCRC) {
-		unix.Munmap(mem)
+		_ = unix.Munmap(mem)
 		return nil, fmt.Errorf("open grid %s: %w", path, err)
 	}
 	s := &Store{path: path, mem: mem, grid: newGrid(mem), readOnly: true, stop: make(chan struct{}), done: make(chan struct{})}

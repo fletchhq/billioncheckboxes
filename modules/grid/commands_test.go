@@ -27,7 +27,7 @@ func TestGridCommand(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, p := range []engine.Point{{X: 0, Y: 0}, {X: 32767, Y: 32767}, {X: 500, Y: 600}} {
-		s.Grid().Set(p.X, p.Y, true)
+		_, _, _ = s.Grid().Set(p.X, p.Y, true)
 	}
 	m := New(Options{Path: path})
 
@@ -42,7 +42,7 @@ func TestGridCommand(t *testing.T) {
 	if _, err := runGrid(t, m, "restore", snap); !errors.Is(err, engine.ErrLocked) {
 		t.Fatalf("restore onto an open grid: %v", err)
 	}
-	s.Grid().Set(1, 1, true)
+	_, _, _ = s.Grid().Set(1, 1, true)
 	if err := s.Close(); err != nil {
 		t.Fatal(err)
 	}

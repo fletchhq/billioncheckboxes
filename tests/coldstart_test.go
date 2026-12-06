@@ -58,7 +58,7 @@ func freeAddr(t *testing.T) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer ln.Close()
+	defer func() { _ = ln.Close() }()
 	return ln.Addr().String()
 }
 
@@ -83,11 +83,11 @@ func startApp(t *testing.T, bin, data string, env ...string) (*server, time.Dura
 	if err := s.cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { s.cmd.Process.Kill(); s.cmd.Wait() })
+	t.Cleanup(func() { _ = s.cmd.Process.Kill(); _ = s.cmd.Wait() })
 	for time.Since(begin) < 10*time.Second {
 		resp, err := client.Get("http://" + s.addr + "/readyz")
 		if err == nil {
-			resp.Body.Close()
+			_ = resp.Body.Close()
 			if resp.StatusCode == http.StatusOK {
 				return s, time.Since(begin)
 			}
@@ -138,7 +138,7 @@ func TestColdStartAndCrashRestart(t *testing.T) {
 	if err != nil || resp.StatusCode != http.StatusOK {
 		t.Fatalf("/healthz: %v %v", resp, err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	first.stop(t, syscall.SIGTERM)
 	ro, err := engine.OpenReadOnly(filepath.Join(data, "grid.obc"))
 	if err != nil {
@@ -147,7 +147,7 @@ func TestColdStartAndCrashRestart(t *testing.T) {
 	if !ro.Info().WasClean {
 		t.Fatal("SIGTERM left the grid file unclean")
 	}
-	ro.Close()
+	_ = ro.Close()
 
 	clean, cold := startApp(t, bin, data)
 	t.Logf("clean cold start: exec to /readyz 200 in %v", cold)

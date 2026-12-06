@@ -4,3 +4,7 @@
 app:
   name: One Billion Checkboxes
   url: ${APP_URL:-http://localhost:3000}
+# The reverse proxy in front of the app. TRUSTED_PROXIES overrides it as a
+# comma-separated list. Empty trusts no forwarding header.
+http:
+  trusted_proxies: []

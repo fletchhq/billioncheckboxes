@@ -23,6 +23,7 @@ require (
 	github.com/fletchhq/fletch/alpine v0.3.0 // indirect
 	github.com/fletchhq/fletch/audit v0.3.0 // indirect
 	github.com/fletchhq/fletch/auth v0.3.0 // indirect
+	github.com/fletchhq/fletch/auth/rbac v0.3.0 // indirect
 	github.com/fletchhq/fletch/ax v0.3.0 // indirect
 	github.com/fletchhq/fletch/cache v0.3.0 // indirect
 	github.com/fletchhq/fletch/crest/tools v0.3.0 // indirect
@@ -36,6 +37,8 @@ require (
 	github.com/fletchhq/fletch/pubsub v0.3.0 // indirect
 	github.com/fletchhq/fletch/quiver v0.3.0 // indirect
 	github.com/fletchhq/fletch/quiver/sqlite v0.3.0 // indirect
+	github.com/fletchhq/pulse v0.1.0 // indirect
+	github.com/fletchhq/sight v0.3.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect

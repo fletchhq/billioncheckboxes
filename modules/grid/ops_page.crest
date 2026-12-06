@@ -1,0 +1,72 @@
+<section class="page grid-ops">
+  <header class="page-head">
+    <div class="page-heading">
+      <h1>Grid</h1>
+      <p class="lead">The live grid: its numbers, maintenance, and the busiest client addresses.</p>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="btn" data-op="refresh" on:click={v.Refresh}><svg class="icon" aria-hidden="true"><use href="#i-loader"></use></svg>Refresh</button>
+    </div>
+  </header>
+  {if !v.Open}
+  <section class="card" role="status"><ui.EmptyState Icon="circle-alert" Text="The grid is not open." /></section>
+  {else}
+  <div class="widget-grid">
+    {for _, s := range v.Stats key s.Label}<ui.Stat Label={s.Label} Value={s.Value} />{/for}
+    <ui.Card Title="Writes"><div class="card-body">{if v.Frozen}<ui.Badge Text="Frozen: read-only" Tone="warning" />{else}<ui.Badge Text="Accepting toggles" Tone="success" />{/if}</div></ui.Card>
+  </div>
+  {if v.Result != ""}
+  {if v.Failed}<div class="alert alert-danger" role="alert"><p>{v.Result}</p></div>{else}<div class="alert" role="status"><p>{v.Result}</p></div>{/if}
+  {/if}
+  {if v.Manage}
+  <ui.Card Title="Maintenance">
+    <div class="card-body page-actions">
+      <button type="button" class="btn" data-op="checkpoint" on:click={v.Run(GridOp{Name: "checkpoint", m: v.m})}><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>Checkpoint snapshot</button>
+      <button type="button" class="btn" data-op="audit" on:click={v.Run(GridOp{Name: "audit", m: v.m})}><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>Audit pyramid</button>
+      {if v.Frozen}
+      <button type="button" class="btn" data-op="unfreeze" on:click={v.Run(GridOp{Name: "unfreeze", m: v.m})}><svg class="icon" aria-hidden="true"><use href="#i-zap"></use></svg>Unfreeze</button>
+      {else}
+      <button type="button" class="btn" data-op="freeze" on:click={v.Run(GridOp{Name: "freeze", m: v.m})}><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>Freeze</button>
+      {/if}
+    </div>
+  </ui.Card>
+  {/if}
+  <div class="card table-card">
+    <div class="table-scroll">
+      <table class="table">
+        <caption class="sr-only">Client addresses with the most open connections</caption>
+        <thead><tr><th scope="col">Address</th><th scope="col" class="num">Connections</th>{if v.Manage}<th scope="col"><span class="sr-only">Actions</span></th>{/if}</tr></thead>
+        <tbody>
+          {for _, c := range v.Clients key c.Prefix}
+          <tr>
+            <td class="mono">{c.Prefix}</td>
+            <td class="num mono">{c.Conns}</td>
+            {if v.Manage}<td><button type="button" class="btn btn-sm" data-op="kick" data-prefix={c.Prefix} on:click={v.Client(ClientOp{Prefix: c.Prefix, Act: "kick", m: v.m})}>Kick</button> <button type="button" class="btn btn-sm" data-op="ban" data-prefix={c.Prefix} on:click={v.Client(ClientOp{Prefix: c.Prefix, Act: "ban", m: v.m})}>Ban 1 h</button></td>{/if}
+          </tr>
+          {/for}
+        </tbody>
+      </table>
+    </div>
+    {if len(v.Clients) == 0}<ui.EmptyState Icon="users" Text="No one is connected." />{/if}
+  </div>
+  {if len(v.Bans) > 0}
+  <div class="card table-card">
+    <div class="table-scroll">
+      <table class="table">
+        <caption class="sr-only">Banned addresses</caption>
+        <thead><tr><th scope="col">Banned address</th><th scope="col">Until</th>{if v.Manage}<th scope="col"><span class="sr-only">Actions</span></th>{/if}</tr></thead>
+        <tbody>
+          {for _, b := range v.Bans key b.Prefix}
+          <tr>
+            <td class="mono">{b.Prefix}</td>
+            <td class="mono">{b.Until}</td>
+            {if v.Manage}<td><button type="button" class="btn btn-sm" data-op="unban" data-prefix={b.Prefix} on:click={v.Client(ClientOp{Prefix: b.Prefix, Act: "unban", m: v.m})}>Unban</button></td>{/if}
+          </tr>
+          {/for}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {/if}
+  {/if}
+</section>

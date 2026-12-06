@@ -24,6 +24,8 @@ func (m *Module) routes(a *fletch.App) {
 	rt.Handle(http.MethodGet, "/ws", m.edge(m.verifyTicket(http.HandlerFunc(m.ws))), router.WithName("grid.ws"))
 	rt.Handle(http.MethodGet, "/ws-ticket", m.edge(http.HandlerFunc(m.wsTicket)), router.WithName("grid.ws_ticket"))
 	rt.Handle(http.MethodGet, "/v1/stats", http.HandlerFunc(m.statsJSON), router.WithName("grid.stats"))
+	rt.Handle(http.MethodGet, "/v1/tile/{lod:[0-9]}/{tx:[0-9]{1,3}}/{ty:[0-9]{1,3}}", m.tilePolls(http.HandlerFunc(m.tile)), router.WithName("grid.tile"))
+	rt.Handle(http.MethodGet, "/og.png", http.HandlerFunc(m.ogImage), router.WithName("grid.og"))
 }
 
 // pageSecurity is the page's strict CSP: same-origin scripts, styles,
@@ -38,14 +40,22 @@ func pageSecurity() func(http.Handler) http.Handler {
 	return secure.New(cfg)
 }
 
-// edge puts the real client address on the request and limits it to
-// UpgradesPerMinute requests. Each route gets its own window.
+// edge limits a route to UpgradesPerMinute requests per client address.
+// Each route gets its own window. The app's router.TrustedProxies has
+// already put the real client address on the request.
 func (m *Module) edge(h http.Handler) http.Handler {
-	h = ratelimit.New(m.opts.UpgradesPerMinute, time.Minute,
+	return ratelimit.New(m.opts.UpgradesPerMinute, time.Minute,
 		ratelimit.WithStore(ratelimit.NewMemoryStore()),
 		ratelimit.WithKeyFunc(hub.ClientKey))(h)
-	if len(m.opts.TrustedProxies) > 0 {
-		h = router.TrustedProxies(m.opts.TrustedProxies...)(h)
-	}
-	return h
 }
+
+// tilePolls limits GET /v1/tile per client address. A polling page asks
+// for at most 48 tiles every three seconds, and the browser's cache and
+// ETags answer most of those.
+func (m *Module) tilePolls(h http.Handler) http.Handler {
+	return ratelimit.New(tilePollsPerMinute, time.Minute,
+		ratelimit.WithStore(ratelimit.NewMemoryStore()),
+		ratelimit.WithKeyFunc(hub.ClientKey))(h)
+}
+
+const tilePollsPerMinute = 1200

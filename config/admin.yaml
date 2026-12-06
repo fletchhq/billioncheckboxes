@@ -1,0 +1,7 @@
+# Mounted under "admin": the /admin ops console. Keep the secrets out of git:
+# set ADMIN_PASSWORD_HASH (from `billioncheckboxes admin hash-password`) and
+# ADMIN_SESSION_SECRET (32+ random bytes) in the environment or in encrypted
+# credentials. Outside production, a missing password is replaced by a random
+# one printed at boot.
+email: ${ADMIN_EMAIL:-admin@obc.wtz.nz}
+# host: ops.obc.wtz.nz   # ADMIN_HOST: serve /admin only on this host

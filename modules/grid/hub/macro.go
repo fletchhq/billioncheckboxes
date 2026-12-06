@@ -64,7 +64,7 @@ func (m *macro) apply(cmd command) {
 			if ds == nil {
 				ds = &densitySubs{}
 				lod, dx, dy := splitKey(k)
-				m.h.grid.Density(int(lod), int(dx), int(dy), &ds.shadow)
+				_ = m.h.grid.Density(int(lod), int(dx), int(dy), &ds.shadow)
 				m.subs[k] = ds
 			}
 			ds.conns = append(ds.conns, cmd.c)
@@ -128,7 +128,7 @@ func (m *macro) flush() {
 		}
 		delete(m.pending, k)
 		ds := m.subs[k]
-		m.h.grid.Density(int(lod), int(dx), int(dy), &m.buf)
+		_ = m.h.grid.Density(int(lod), int(dx), int(dy), &m.buf)
 		frame := proto.AppendDensityUpdate(nil, lod, dx, dy, seq, &m.buf, &ds.shadow)
 		ds.shadow = m.buf
 		if len(frame) == 0 {

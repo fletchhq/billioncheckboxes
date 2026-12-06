@@ -169,7 +169,7 @@ func (c *Conn) finish(code websocket.StatusCode, reason string, notice []byte, d
 		select {
 		case <-c.writerDone:
 		case <-t.C:
-			c.ws.CloseNow()
+			_ = c.ws.CloseNow()
 		}
 	}()
 }
@@ -213,7 +213,7 @@ func (c *Conn) writeLoop() {
 				c.mu.Lock()
 				reason := c.closeReason
 				c.mu.Unlock()
-				c.ws.Close(code, reason)
+				_ = c.ws.Close(code, reason)
 				return
 			}
 			break

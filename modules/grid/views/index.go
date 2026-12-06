@@ -109,14 +109,29 @@ func (i Index) Title() string {
 	if i.At != nil {
 		return "One Billion Checkboxes · " + thousands(int64(i.At.X)) + ", " + thousands(int64(i.At.Y))
 	}
-	return "One Billion Checkboxes"
+	return "One Billion Checkboxes · 32,768 × 32,768 Live Grid"
 }
+
+// ShareTitle is the Open Graph and Twitter title.
+func (i Index) ShareTitle() string { return "One Billion Checkboxes" }
 
 // Description is the page's meta description.
 func (i Index) Description() string {
-	return "A live grid of 1,073,741,824 checkboxes, 32,768 on a side. Check one and everyone sees it. " +
-		i.CheckedText() + " checked so far."
+	return "1,073,741,824 shared checkboxes in a 32,768 × 32,768 live multiplayer grid. One pure-Go binary, 128 MiB mmap bitset, WebGL2 canvas, built with Fletch."
 }
+
+// OGDescription is the Open Graph description.
+func (i Index) OGDescription() string {
+	return "A 32,768 × 32,768 live multiplayer checkbox grid (1,073,741,824 boxes) served from one pure-Go binary with a 128 MiB mmap bitset and WebGL2 canvas."
+}
+
+// TwitterDescription is the Twitter card description.
+func (i Index) TwitterDescription() string {
+	return "1,073,741,824 live multiplayer checkboxes on a single Go VPS. 128 MiB mmap bitset, 20 Hz binary WebSockets, WebGL2 canvas, live server metrics."
+}
+
+// ImageURL is the share image the grid.og job renders.
+func (i Index) ImageURL() string { return i.BaseURL + "/og.png" }
 
 // CanonicalURL is the page's absolute URL.
 func (i Index) CanonicalURL() string { return i.BaseURL + i.Path }

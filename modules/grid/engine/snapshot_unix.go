@@ -46,7 +46,7 @@ func writeAtomic(dst string, write func(io.Writer) error) error {
 	if err != nil {
 		return err
 	}
-	defer os.Remove(tmp.Name())
+	defer func() { _ = os.Remove(tmp.Name()) }()
 	err = func() error {
 		if !strings.HasSuffix(dst, ".gz") {
 			return write(tmp)
@@ -80,7 +80,7 @@ func syncDir(dir string) error {
 	if err != nil {
 		return err
 	}
-	defer d.Close()
+	defer func() { _ = d.Close() }()
 	return d.Sync()
 }
 
@@ -93,7 +93,7 @@ func Restore(dst, src string) error {
 	if err != nil {
 		return err
 	}
-	defer in.Close()
+	defer func() { _ = in.Close() }()
 	br := bufio.NewReader(in)
 	var r io.Reader = br
 	if m, _ := br.Peek(2); len(m) == 2 && m[0] == 0x1f && m[1] == 0x8b {
@@ -101,7 +101,7 @@ func Restore(dst, src string) error {
 		if err != nil {
 			return fmt.Errorf("restore %s: %w", src, err)
 		}
-		defer zr.Close()
+		defer func() { _ = zr.Close() }()
 		r = zr
 	}
 	hdr := make([]byte, headerSize)
@@ -122,7 +122,7 @@ func Restore(dst, src string) error {
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	if err := lock(f, 0); err != nil {
 		return err
 	}

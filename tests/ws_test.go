@@ -68,8 +68,8 @@ func TestWebSocketEndToEnd(t *testing.T) {
 		t.Fatal(err)
 	}
 	var ticket struct{ URL string }
-	json.NewDecoder(resp.Body).Decode(&ticket)
-	resp.Body.Close()
+	_ = json.NewDecoder(resp.Body).Decode(&ticket)
+	_ = resp.Body.Close()
 	if resp, err := http.Get(base + ticket.URL + "x"); err != nil || resp.StatusCode != http.StatusForbidden {
 		t.Fatalf("/ws with a tampered ticket: %v %v, want 403", resp, err)
 	}
@@ -77,7 +77,7 @@ func TestWebSocketEndToEnd(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer ws.CloseNow()
+	defer func() { _ = ws.CloseNow() }()
 	ws.SetReadLimit(proto.MaxServerMessage)
 	if h := awaitOp(t, ws, proto.OpHello); h.Hello.TickHz != 20 || h.Hello.MaxTilesMain != 192 {
 		t.Fatalf("HELLO = %+v", h.Hello)
@@ -127,7 +127,7 @@ func TestWebSocketEndToEnd(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer ro.Close()
+	defer func() { _ = ro.Close() }()
 	if !ro.Info().WasClean || !ro.Grid().Get(42, 43) {
 		t.Fatalf("after SIGTERM: clean %v, toggle kept %v", ro.Info().WasClean, ro.Grid().Get(42, 43))
 	}

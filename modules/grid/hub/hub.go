@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"math/rand/v2"
 	"net/http"
+	"net/netip"
 	"slices"
 	"strconv"
 	"sync"
@@ -34,6 +35,13 @@ type Config struct {
 	TickHz int
 	// MaxConns is the most open connections; more get 503. Default 15000.
 	MaxConns int
+	// SoftConns is the connection count above which the governor keeps the
+	// tick at 10 Hz or below. Default 8000.
+	SoftConns int
+	// Governor lets the hub lower the tick rate under load and raise it
+	// back when calm. Off, the rate stays at TickHz unless SetTickHz
+	// changes it.
+	Governor bool
 	// MaxConnsPerIP is the most connections per IPv4 address or IPv6 /64;
 	// more get 429. Default 8.
 	MaxConnsPerIP int
@@ -91,6 +99,7 @@ func (c Config) withDefaults() Config {
 	}
 	def(&c.TickHz, 20)
 	def(&c.MaxConns, 15000)
+	def(&c.SoftConns, 8000)
 	def(&c.MaxConnsPerIP, 8)
 	def(&c.ToggleRate, 10)
 	def(&c.ToggleBurst, 20)
@@ -139,6 +148,10 @@ type Hub struct {
 	nextID atomic.Uint32
 	ips    *ipTable
 
+	banMu sync.Mutex
+	bans  map[netip.Prefix]time.Time
+	gov   *governor
+
 	globalToggles bucket
 	toggles       atomic.Uint64
 	egress        atomic.Uint64
@@ -165,6 +178,10 @@ func New(g *engine.Grid, cfg Config) *Hub {
 		macroDirty: make([]atomic.Uint64, engine.DirtyWords),
 		conns:      map[uint32]*Conn{},
 		ips:        newIPTable(),
+		bans:       map[netip.Prefix]time.Time{},
+	}
+	if cfg.Governor {
+		h.gov = newGovernor(cfg.TickHz, cfg.SoftConns)
 	}
 	h.globalToggles.init(cfg.GlobalToggleRate, cfg.GlobalToggleRate)
 	h.SetTickHz(cfg.TickHz)
@@ -219,7 +236,7 @@ func (h *Hub) Shutdown(ctx context.Context) error {
 		case <-done:
 		case <-ctx.Done():
 			for _, c := range h.snapshotConns(nil) {
-				c.ws.CloseNow()
+				_ = c.ws.CloseNow()
 			}
 			<-done
 		}
@@ -246,6 +263,10 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "unknown client address", http.StatusBadRequest)
 		return
 	}
+	if h.banned(prefix.Addr()) {
+		http.Error(w, "this address is banned", http.StatusForbidden)
+		return
+	}
 	if n := h.nconns.Add(1); n > int64(h.cfg.MaxConns) {
 		h.nconns.Add(-1)
 		w.Header().Set("Retry-After", strconv.Itoa(5+rand.IntN(10)))
@@ -269,7 +290,7 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if ws.Subprotocol() != proto.Subprotocol {
-		ws.Close(websocket.StatusPolicyViolation, "subprotocol "+proto.Subprotocol+" required")
+		_ = ws.Close(websocket.StatusPolicyViolation, "subprotocol "+proto.Subprotocol+" required")
 		return
 	}
 	ws.SetReadLimit(proto.MaxClientMessage)
@@ -300,7 +321,7 @@ func (h *Hub) serve(c *Conn) {
 	}
 	close(c.done)
 	<-c.writerDone
-	c.ws.CloseNow()
+	_ = c.ws.CloseNow()
 	keys := make([]uint32, 0, len(c.subs))
 	for k := range c.subs {
 		keys = append(keys, k)
@@ -422,6 +443,13 @@ func (h *Hub) tickLoop(ctx context.Context) {
 func (h *Hub) broadcastStats(now time.Time) {
 	st := h.sampler.sample(now)
 	h.stats.Store(&st)
+	if h.gov != nil {
+		if hz := h.gov.next(st.TickHz, st); hz != st.TickHz {
+			h.SetTickHz(hz)
+			h.log.Warn("grid: governor changed the tick rate", "from_hz", st.TickHz, "to_hz", hz,
+				"tick_p99_ms", st.TickP99.Milliseconds(), "cpu", st.CPU, "viewers", st.Viewers)
+		}
+	}
 	frame := proto.AppendStats(nil, st.Wire())
 	spots := make([]proto.Hotspot, len(st.Hotspots))
 	for i, s := range st.Hotspots {

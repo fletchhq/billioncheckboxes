@@ -161,6 +161,9 @@ func (g *Grid) Sparks() *Sparks { return &g.sparks }
 // Freeze makes the grid read-only: Set returns ErrFrozen from then on.
 func (g *Grid) Freeze() { g.frozen.Store(true) }
 
+// Unfreeze makes the grid writable again.
+func (g *Grid) Unfreeze() { g.frozen.Store(false) }
+
 // Frozen reports whether the grid is read-only.
 func (g *Grid) Frozen() bool { return g.frozen.Load() }
 

@@ -1,0 +1,101 @@
+# One Billion Checkboxes on one Vultr VPS, deployed with Ship (v0.8.0).
+#
+#   ship config production                       # resolved config, no network
+#   ship provision plan production --refresh     # read-only provider listing
+#   ship provision apply production              # creates the server: billable
+#   ship secrets set production GRID_TICKET_SECRET ...   # see `secrets` below
+#   ship deploy production
+#
+# One process owns the grid file (it takes an exclusive lock), so the web
+# service runs one replica and rolls stop-first. Caddy terminates TLS and
+# proxies WebSockets to the app on the Ship Docker network.
+project: billioncheckboxes
+registry: ghcr.io/fletchhq/billioncheckboxes
+
+ingress:
+  caddy:
+    # caddy:2.10.0 multi-arch index. Pin tag@sha256; bump together.
+    image: caddy:2.10.0@sha256:133b5eb7ef9d42e34756ba206b06d84f4e3eb308044e268e182c2747083f09de
+
+logging:
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  web:
+    image:
+      build: .
+      dockerfile: Dockerfile
+      platform: linux/amd64
+    pool: web
+    scale: 1
+    # The app's port; Caddy proxies obc.wtz.nz to it. The Vultr firewall
+    # group Ship manages opens only 22, 80, and 443 to the internet.
+    ports: [8080]
+    health:
+      http: /readyz
+    # grid.obc (129 MiB), app.db (jobs, sessions, Pulse), and backups/.
+    volumes:
+      - obc-data:/app/storage
+    rolling:
+      # Stop-first: the old container releases the grid file's lock (it
+      # flushes in under a second) before the new one maps it.
+      max_surge: 0
+      max_unavailable: 1
+      health_retries: 30
+      health_interval_seconds: 1
+      health_timeout_seconds: 3
+      drain_timeout_seconds: 5
+    runtime:
+      stop_signal: SIGTERM
+      stop_timeout_seconds: 20
+      init: true
+      security_opt:
+        - no-new-privileges:true
+      cap_drop: [ALL]
+      ulimits:
+        - nofile=65536:65536
+    env:
+      - FLETCH_ENV=production
+      - APP_URL=https://obc.wtz.nz
+      - PORT=8080
+      - GRID_ORIGINS=obc.wtz.nz
+      # Caddy reaches the app from the Ship Docker network.
+      - TRUSTED_PROXIES=127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      - GOMAXPROCS=2
+      - GOMEMLIMIT=1500MiB
+      # Serve /admin only on its own host (add it to ingress.domains too):
+      # - ADMIN_HOST=ops.obc.wtz.nz
+    # Secret names only; values live in Ship's age-encrypted store.
+    #   GRID_TICKET_SECRET     32+ random bytes: signs /ws join tickets
+    #   ADMIN_PASSWORD_HASH    `docker run --rm -i <image> admin hash-password`
+    #   ADMIN_SESSION_SECRET   32+ random bytes: signs the /admin cookies
+    #   STORAGE_SIGNING_KEY    32 random bytes, hex: signs storage URLs
+    secrets:
+      - GRID_TICKET_SECRET
+      - ADMIN_EMAIL
+      - ADMIN_PASSWORD_HASH
+      - ADMIN_SESSION_SECRET
+      - STORAGE_SIGNING_KEY
+    ingress:
+      domains: [obc.wtz.nz]
+
+environments:
+  production:
+    provider:
+      vultr:
+        region: lax
+        plan: vc2-2c-4gb
+        os_id: 2284 # Ubuntu 24.04 LTS x64
+        ssh_key_ids:
+          - 9921bf9c-ff18-4366-98e8-46fa733f5a6f # watzon-macbook ship
+        ssh_allowed_cidrs:
+          - 166.70.80.124/32 # home IP as of 2026-11-03; update before provisioning
+        ipv6: true
+        backups: true
+    hosts:
+      pools:
+        web:
+          count: 1

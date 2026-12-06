@@ -25,6 +25,8 @@ type Config struct {
 	// comes from FLETCH_ENV or APP_ENV and selects the environment overlay.
 	Env      string         `yaml:"-"`
 	App      AppConfig      `yaml:"app"`
+	HTTP     HTTPConfig     `yaml:"http"`
+	Admin    AdminConfig    `yaml:"admin"`
 	Database DatabaseConfig `yaml:"database"`
 	Mail     MailConfig     `yaml:"mail"`
 	Storage  StorageConfig  `yaml:"storage"`
@@ -35,6 +37,35 @@ type Config struct {
 type AppConfig struct {
 	Name string `yaml:"name" env:"APP_NAME" default:"One Billion Checkboxes"`
 	URL  string `yaml:"url" env:"APP_URL" default:"http://localhost:3000"`
+}
+
+// HTTPConfig is the http section: how the app sits behind a reverse proxy.
+type HTTPConfig struct {
+	// TrustedProxies are the CIDRs or addresses of the reverse proxy, such
+	// as Caddy's Docker network. Only their X-Forwarded-For and
+	// X-Forwarded-Proto are believed, so rate limits, the login throttle,
+	// and the HTTPS checks see the real client. Empty trusts no header.
+	TrustedProxies []string `yaml:"trusted_proxies" env:"TRUSTED_PROXIES"`
+}
+
+// AdminConfig is the admin section: the /admin console and its one
+// operator account.
+type AdminConfig struct {
+	// Email is the operator's login name.
+	Email string `yaml:"email" env:"ADMIN_EMAIL" default:"admin@obc.wtz.nz"`
+	// PasswordHash is an argon2id PHC string from
+	// `billioncheckboxes admin hash-password`. It wins over Password.
+	PasswordHash fconfig.Secret `yaml:"password_hash" env:"ADMIN_PASSWORD_HASH"`
+	// Password is the operator's password in plain text, hashed at boot.
+	// Prefer PasswordHash in production.
+	Password fconfig.Secret `yaml:"password" env:"ADMIN_PASSWORD"`
+	// SessionSecret signs the session and CSRF cookies; at least 32
+	// bytes. Required in production; elsewhere an empty one is replaced
+	// by a random secret at boot.
+	SessionSecret fconfig.Secret `yaml:"session_secret" env:"ADMIN_SESSION_SECRET"`
+	// Host serves the console only on this host, such as ops.obc.wtz.nz.
+	// Empty serves it at /admin on every host.
+	Host string `yaml:"host" env:"ADMIN_HOST"`
 }
 
 // DatabaseConfig is the database section.
@@ -72,9 +103,6 @@ type GridConfig struct {
 	// Origins are the browser origins allowed to open /ws besides the
 	// page's own host, as host patterns such as obc.wtz.nz.
 	Origins []string `yaml:"origins" env:"GRID_ORIGINS"`
-	// TrustedProxies are the CIDRs whose X-Forwarded-For names the client,
-	// such as the reverse proxy's network. Empty trusts no header.
-	TrustedProxies []string `yaml:"trusted_proxies" env:"GRID_TRUSTED_PROXIES"`
 	// UpgradesPerMinute limits /ws and /ws-ticket requests per IPv4
 	// address or IPv6 /64.
 	UpgradesPerMinute int `yaml:"upgrades_per_minute" env:"GRID_UPGRADES_PER_MINUTE" default:"30"`
@@ -84,6 +112,9 @@ type GridConfig struct {
 	// address.
 	MaxConns      int `yaml:"max_conns" env:"GRID_MAX_CONNS" default:"15000"`
 	MaxConnsPerIP int `yaml:"max_conns_per_ip" env:"GRID_MAX_CONNS_PER_IP" default:"8"`
+	// SoftConns is the connection count above which the governor holds
+	// the tick at 10 Hz or less.
+	SoftConns int `yaml:"soft_conns" env:"GRID_SOFT_CONNS" default:"8000"`
 	// Toggle limits per second, with bursts, per connection, per address,
 	// and server-wide.
 	ToggleRate       int `yaml:"toggle_rate" env:"GRID_TOGGLE_RATE" default:"10"`
@@ -137,7 +168,9 @@ func (c Config) Production() bool { return c.Env == "production" }
 // DB is the app's nock database.
 type DB struct {
 	*nock.Database
-	closeFn func() error
+	// Postgres is true for a postgres:// URL, false for SQLite.
+	Postgres bool
+	closeFn  func() error
 }
 
 // Close closes the database.
@@ -155,7 +188,7 @@ func OpenDB(ctx context.Context, c Config) (*DB, error) {
 		if err != nil {
 			return nil, err
 		}
-		return &DB{Database: db.Database, closeFn: db.Close}, nil
+		return &DB{Database: db.Database, Postgres: true, closeFn: db.Close}, nil
 	}
 	for _, p := range []string{"sqlite3://", "sqlite://", "sqlite:"} {
 		url = strings.TrimPrefix(url, p)

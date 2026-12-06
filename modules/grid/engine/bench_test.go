@@ -22,7 +22,7 @@ func TestSetDoesNotAllocate(t *testing.T) {
 	i := 0
 	allocs := testing.AllocsPerRun(10_000, func() {
 		p := pts[i&(len(pts)-1)]
-		g.Set(p.X, p.Y, i&1 == 0)
+		_, _, _ = g.Set(p.X, p.Y, i&1 == 0)
 		i++
 	})
 	if allocs != 0 {
@@ -39,7 +39,7 @@ func BenchmarkSet(b *testing.B) {
 	i := 0
 	for b.Loop() {
 		p := pts[i&(len(pts)-1)]
-		g.Set(p.X, p.Y, !g.Get(p.X, p.Y))
+		_, _, _ = g.Set(p.X, p.Y, !g.Get(p.X, p.Y))
 		i++
 	}
 }
@@ -52,7 +52,7 @@ func BenchmarkSetNoop(b *testing.B) {
 	i := 0
 	for b.Loop() {
 		p := pts[i&(len(pts)-1)]
-		g.Set(p.X, p.Y, false)
+		_, _, _ = g.Set(p.X, p.Y, false)
 		i++
 	}
 }
@@ -70,7 +70,7 @@ func BenchmarkSetWorld(b *testing.B) {
 	i := 0
 	for b.Loop() {
 		p := pts[i&(len(pts)-1)]
-		g.Set(p.X, p.Y, !g.Get(p.X, p.Y))
+		_, _, _ = g.Set(p.X, p.Y, !g.Get(p.X, p.Y))
 		i++
 	}
 }
@@ -85,7 +85,7 @@ func BenchmarkSetParallel(b *testing.B) {
 		i := rand.IntN(len(pts))
 		for pb.Next() {
 			p := pts[i&(len(pts)-1)]
-			g.Set(p.X, p.Y, !g.Get(p.X, p.Y))
+			_, _, _ = g.Set(p.X, p.Y, !g.Get(p.X, p.Y))
 			i++
 		}
 	})
@@ -104,6 +104,6 @@ func BenchmarkDensityLOD5(b *testing.B) {
 	applyOps(g, model{}, 1, 100_000)
 	var dst [DensityCells]uint8
 	for b.Loop() {
-		g.Density(5, 7, 7, &dst)
+		_ = g.Density(5, 7, 7, &dst)
 	}
 }

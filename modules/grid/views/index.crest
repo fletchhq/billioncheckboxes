@@ -4,12 +4,17 @@
     <link rel="canonical" href={i.CanonicalURL()}>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="One Billion Checkboxes">
-    <meta property="og:title" content={i.Title()}>
-    <meta property="og:description" content={i.Description()}>
+    <meta property="og:title" content={i.ShareTitle()}>
+    <meta property="og:description" content={i.OGDescription()}>
     <meta property="og:url" content={i.CanonicalURL()}>
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content={i.Title()}>
-    <meta name="twitter:description" content={i.Description()}>
+    <meta property="og:image" content={i.ImageURL()}>
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A density map of all one billion checkboxes">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content={i.ShareTitle()}>
+    <meta name="twitter:description" content={i.TwitterDescription()}>
+    <meta name="twitter:image" content={i.ImageURL()}>
     <meta name="theme-color" content="#FBFAF7" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0C0E12" media="(prefers-color-scheme: dark)">
     <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href={asset("fonts/instrument-sans-wght.woff2")}>
@@ -157,13 +162,14 @@
         <a class="top-link" href="https://github.com/fletchhq/billioncheckboxes" rel="noopener" target="_blank">Source ↗</a>
       </div>
       <div class="land-copy">
-        <h1 id="landing-title" class="hero">One billion<br>checkboxes.</h1>
-        <p class="sub">32,768 boxes on a side. Check one and everyone sees it.</p>
-        <p class="build mono">one Go binary · <span data-bind="mem">{i.MemoryText()}</span> · one VPS · no Node, no Redis, no CDN</p>
+        <p class="eyebrow caps">32,768 × 32,768 LIVE GRID</p>
+        <h1 id="landing-title" class="hero">One billion<br>checkboxes</h1>
+        <p class="sub">1,073,741,824 shared boxes, live for everyone on the page. Pan the whole board, zoom from full orbit down to a single square, and toggle anything in real time.</p>
         <div class="cta-row">
-          <button type="button" class="cta" data-act="enter"><span class="cta-box" aria-hidden="true"></span>Open the canvas</button>
-          <button type="button" class="cta-2" data-act="about" aria-haspopup="dialog"><span class="cta-2-title">How it works ↗</span><span class="cta-2-note">{i.BitsText()} holds all billion bits</span></button>
+          <button type="button" class="cta" data-act="enter"><span class="cta-box" aria-hidden="true"></span>Start clicking</button>
+          <button type="button" class="cta-2" data-act="about" aria-haspopup="dialog"><span class="cta-2-title">How it works</span></button>
         </div>
+        <p class="build mono">obc.wtz.nz · One pure-Go binary · Built with Fletch</p>
       </div>
       <div class="plate-col">
         <div class="plate">
@@ -189,9 +195,13 @@
     <dialog id="about" class="sheet" aria-labelledby="about-title">
       <div class="sheet-head"><h2 id="about-title">How it works</h2><button type="button" class="chip-btn" data-act="close" aria-label="Close">×</button></div>
       <div class="sheet-body">
-        <p>Every box is one bit. All 1,073,741,824 of them fit in {i.BitsText()}, kept in one memory-mapped file outside the Go heap, so the garbage collector never scans them. A {i.CountersText()} pyramid of counters answers the zoomed-out views.</p>
-        <p>Your browser holds one WebSocket to the server and speaks obc.v1, a small binary protocol. A change reaches everyone looking at its part of the grid on the next fanout tick, up to 20 times a second.</p>
-        <p>The grid is drawn by one WebGL2 shader, with a Canvas 2D fallback. It is one Go binary built with Fletch on one VPS: no Node, no Redis, no CDN.</p>
+        <p>One Billion Checkboxes is a 32,768 × 32,768 multiplayer grid (1,073,741,824 boxes) served from a single pure-Go binary (CGO_ENABLED=0) on one Vultr VPS. It is an open-source showcase for Fletch, an all-Go full-stack web framework. The telemetry panel in the top-right streams live runtime/metrics from the server every second, so you can watch Go heap, process RSS, GC pauses, goroutines, clicks per second, and online viewers as people click.</p>
+        <div class="callouts">
+          <section class="callout"><h3>Memory &amp; Storage</h3><p>The entire grid lives off-heap in a single MAP_SHARED memory-mapped file (grid.obc): a 128 MiB bitset plus a 1.33 MiB mipmap pyramid. Go's garbage collector never scans it (~1.5 MiB idle heap, ~10 ms cold starts), and every toggle is lock-free and zero-allocation via atomic.Uint64.Or and .And.</p></section>
+          <section class="callout"><h3>Live Multiplayer</h3><p>A 16-shard WebSocket hub coalesces updates at 20 Hz over the binary obc.v1 protocol. Each tick, dirty tiles are XOR-diffed against their shadows, encoded once, and fanned out to every viewer watching that tile.</p></section>
+          <section class="callout"><h3>The Canvas</h3><p>A single-pass WebGL2 SDF renderer draws the grid from full orbit down to individual checkboxes, with an automatic Canvas 2D fallback. The frontend is vanilla ES modules bundled by fletch assets build, with zero npm, zero Node, and a strict nonce CSP.</p></section>
+          <section class="callout"><h3>Bots &amp; Rules</h3><p>There is no login wall and no CAPTCHA; scripts and bots are welcome as long as they stay within the per-IP rate limits. Toggles are idempotent (set checked or unchecked), so concurrent bots and human clicks stay race-safe.</p></section>
+        </div>
         <h3>Keys</h3>
         <dl class="keys">
           <div><dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></dt><dd>Move the focus box; Shift moves 8, Alt 64</dd></div>
@@ -205,6 +215,7 @@
           <button type="button" class="btn sound" data-act="sound" aria-pressed="false">Click sound</button>
           <button type="button" class="btn" data-act="theme" aria-pressed="false">Dark theme</button>
         </div>
+        <p class="colophon">Built with <a href="https://fletch.page" rel="noopener" target="_blank">Fletch v0.3.0</a>, Sight v0.3.0, and Pulse v0.1.0, deployed with Ship. Source code is dual-licensed MIT / Apache-2.0 at <a href="https://github.com/fletchhq/billioncheckboxes" rel="noopener" target="_blank">github.com/fletchhq/billioncheckboxes</a>.</p>
         <p class="mono sheet-note" data-bind="t-render"></p>
       </div>
     </dialog>

@@ -397,7 +397,7 @@ function toggle(x, y) {
   }
   const cur = cache.bit(x, y);
   if (cur < 0) return hud.toast("This part of the grid is still loading");
-  if (!net.open) return hud.toast("Offline: reconnecting before you can check boxes");
+  if (!net.open) return hud.toast(net.state === "polling" ? "The server is busy, so the grid is read-only for a moment" : "Offline: reconnecting before you can check boxes");
   const now = performance.now();
   if (hello) tokens = Math.min(hello.toggleBurst, tokens + ((now - tokensAt) / 1000) * hello.toggleRate);
   tokensAt = now;
@@ -725,6 +725,7 @@ fetch("/v1/stats", { cache: "no-store" })
   })
   .catch(() => {});
 
+net.viewport(1, MINI_RECT);
 net.connect();
 redraw();
 window.obc = { cam, cache, net, sc, get renderer() { return renderer.kind; } };

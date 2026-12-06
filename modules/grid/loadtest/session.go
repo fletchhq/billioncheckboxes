@@ -65,7 +65,7 @@ func (r *run) connect(ctx context.Context, i int, p profile, rng *rand.Rand) (*s
 }
 
 func (s *session) close() {
-	s.ws.Close(websocket.StatusNormalClosure, "")
+	_ = s.ws.Close(websocket.StatusNormalClosure, "")
 	s.r.stats.open.Add(-1)
 	s.mu.Lock()
 	s.r.stats.addLatencies(s.p, s.rtts, s.props)
@@ -155,11 +155,11 @@ func (s *session) drive(ctx context.Context, end time.Time) endReason {
 		case <-reconnect:
 			return endReconnect
 		case <-ping.C:
-			s.send(proto.ClientFrame{Op: proto.OpPing, Ping: proto.Ping{T: uint32(time.Now().UnixMilli())}})
+			_ = s.send(proto.ClientFrame{Op: proto.OpPing, Ping: proto.Ping{T: uint32(time.Now().UnixMilli())}})
 		case <-churn.C:
 			if s.p == hot || s.p == overview {
 				ax, ay = ax+1, ay+uint16(s.rng.IntN(2))
-				s.send(s.viewports(ax, ay)...)
+				_ = s.send(s.viewports(ax, ay)...)
 				s.r.stats.churns.Add(1)
 			}
 		case <-toggleC:

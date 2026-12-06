@@ -801,6 +801,39 @@ a {
   color: var(--ink);
 }
 
+.callouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.callout {
+  padding: 12px 14px;
+  border: 1px solid var(--grid);
+  border-radius: 8px;
+}
+
+.callout h3 {
+  margin: 0 0 4px;
+}
+
+.callout p {
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.colophon {
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--ink-500);
+}
+
+.colophon a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .keys div {
   display: flex;
   gap: 12px;
@@ -986,6 +1019,13 @@ input {
   max-width: 640px;
 }
 
+.eyebrow {
+  padding-bottom: 16px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-500);
+}
+
 .hero {
   padding-bottom: 28px;
   font: 800 84px/80px var(--font-display);
@@ -1002,7 +1042,7 @@ input {
 }
 
 .build {
-  padding-bottom: 36px;
+  padding-top: 28px;
   font-size: 13px;
   line-height: 18px;
   color: var(--ink-500);
@@ -1379,6 +1419,7 @@ input {
   }
 
   .land-top { order: 0; }
+  .eyebrow { order: 1; padding: 18px 24px 0; }
   .hero { order: 1; }
   .sub { order: 2; }
   .plate-col { order: 3; }

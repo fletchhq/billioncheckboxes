@@ -58,7 +58,7 @@ func (m *Module) stats(w io.Writer) error {
 	if err != nil {
 		return err
 	}
-	defer s.Close()
+	defer func() { _ = s.Close() }()
 	info := s.Info()
 	state := "clean"
 	if !info.WasClean {
@@ -78,12 +78,12 @@ func (m *Module) audit(w io.Writer) error {
 	if err != nil {
 		return err
 	}
-	defer s.Close()
+	defer func() { _ = s.Close() }()
 	start := time.Now()
 	r := s.Grid().Verify()
-	fmt.Fprintf(w, "checked %d boxes, %d drifted counters, in %v\n", r.Checked, r.Drifts, time.Since(start).Round(time.Millisecond))
+	_, _ = fmt.Fprintf(w, "checked %d boxes, %d drifted counters, in %v\n", r.Checked, r.Drifts, time.Since(start).Round(time.Millisecond))
 	for _, d := range r.Drift {
-		fmt.Fprintf(w, "  level %d index %d: stored %d, want %d\n", d.Level, d.Index, d.Stored, d.Want)
+		_, _ = fmt.Fprintf(w, "  level %d index %d: stored %d, want %d\n", d.Level, d.Index, d.Stored, d.Want)
 	}
 	switch {
 	case r.OK():
@@ -103,7 +103,7 @@ func (m *Module) snapshot(w io.Writer, dst string) error {
 	if err != nil {
 		return err
 	}
-	defer s.Close()
+	defer func() { _ = s.Close() }()
 	if err := s.Snapshot(dst); err != nil {
 		return err
 	}

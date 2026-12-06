@@ -39,12 +39,12 @@ func startHub(t *testing.T, cfg Config) *testServer {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { store.Close() })
+	t.Cleanup(func() { _ = store.Close() })
 	h := New(store.Grid(), cfg)
 	h.Start()
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
-	t.Cleanup(func() { h.Shutdown(context.Background()) })
+	t.Cleanup(func() { _ = h.Shutdown(context.Background()) })
 	return &testServer{h: h, g: store.Grid(), url: "ws" + strings.TrimPrefix(srv.URL, "http")}
 }
 
@@ -75,7 +75,7 @@ func connect(t testing.TB, url string) *client {
 	}
 	ws.SetReadLimit(proto.MaxServerMessage)
 	c := &client{t: t, ws: ws, frames: make(chan received, 256), closed: make(chan error, 1)}
-	t.Cleanup(func() { ws.CloseNow() })
+	t.Cleanup(func() { _ = ws.CloseNow() })
 	c.startReading()
 	return c
 }
@@ -87,7 +87,7 @@ func connectSlow(t testing.TB, url string) *client {
 	t.Helper()
 	dialer := &net.Dialer{Control: func(_, _ string, rc syscall.RawConn) error {
 		var err error
-		rc.Control(func(fd uintptr) { err = syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_RCVBUF, 16<<10) })
+		_ = rc.Control(func(fd uintptr) { err = syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_RCVBUF, 16<<10) })
 		return err
 	}}
 	hc := &http.Client{Transport: &http.Transport{DialContext: dialer.DialContext}}
@@ -96,7 +96,7 @@ func connectSlow(t testing.TB, url string) *client {
 		t.Fatal(err)
 	}
 	ws.SetReadLimit(proto.MaxServerMessage)
-	t.Cleanup(func() { ws.CloseNow() })
+	t.Cleanup(func() { _ = ws.CloseNow() })
 	return &client{t: t, ws: ws, frames: make(chan received, 256), closed: make(chan error, 1)}
 }
 
@@ -309,7 +309,7 @@ func TestSlowConsumerIsEvictedWithoutHurtingHealthyViewers(t *testing.T) {
 			}
 			for range 256 {
 				i = i*1664525 + 1013904223
-				s.g.Set(uint16(i>>8)%1024, uint16(i>>20)%768, i&1 == 1)
+				_, _, _ = s.g.Set(uint16(i>>8)%1024, uint16(i>>20)%768, i&1 == 1)
 			}
 			time.Sleep(200 * time.Microsecond)
 		}
@@ -364,9 +364,9 @@ func TestReconnectGetsAFreshSnapshot(t *testing.T) {
 	a := connect(t, s.url)
 	a.send(viewport(0, 0, 3, 3, 3, 3))
 	a.await(time.Second, "snapshot", hasBit(200, 200, false))
-	a.ws.Close(websocket.StatusNormalClosure, "")
-	s.g.Set(200, 200, true)
-	s.g.Set(201, 200, true)
+	_ = a.ws.Close(websocket.StatusNormalClosure, "")
+	_, _, _ = s.g.Set(200, 200, true)
+	_, _, _ = s.g.Set(201, 200, true)
 	b := connect(t, s.url)
 	b.send(viewport(0, 0, 3, 3, 3, 3))
 	r := b.await(time.Second, "snapshot", isTile(3, 3))
@@ -459,7 +459,7 @@ func TestAdmissionLimits(t *testing.T) {
 	if ws, _, err := dial(t, url, http.Header{"X-Forwarded-For": {"203.0.113.9"}}); err != nil {
 		t.Fatal(err)
 	} else {
-		t.Cleanup(func() { ws.CloseNow() })
+		t.Cleanup(func() { _ = ws.CloseNow() })
 	}
 	_, resp, err := dial(t, url, http.Header{"X-Forwarded-For": {"203.0.113.10"}})
 	if err == nil || resp == nil || resp.StatusCode != http.StatusServiceUnavailable || resp.Header.Get("Retry-After") == "" {
@@ -504,14 +504,14 @@ func TestMalformedClientMessagesClose(t *testing.T) {
 	}
 	t.Run("text message", func(t *testing.T) {
 		c := connect(t, s.url)
-		c.ws.Write(context.Background(), websocket.MessageText, []byte("hi"))
+		_ = c.ws.Write(context.Background(), websocket.MessageText, []byte("hi"))
 		if code := c.awaitClose(2 * time.Second); code != websocket.StatusUnsupportedData {
 			t.Fatalf("closed with %v, want 1003", code)
 		}
 	})
 	t.Run("message over 256 bytes", func(t *testing.T) {
 		c := connect(t, s.url)
-		c.ws.Write(context.Background(), websocket.MessageBinary, make([]byte, proto.MaxClientMessage+1))
+		_ = c.ws.Write(context.Background(), websocket.MessageBinary, make([]byte, proto.MaxClientMessage+1))
 		if code := c.awaitClose(2 * time.Second); code != websocket.StatusMessageTooBig {
 			t.Fatalf("closed with %v, want 1009", code)
 		}
@@ -569,7 +569,7 @@ func TestDensityTilesFollowToggles(t *testing.T) {
 	c := connect(t, s.url)
 	c.send(viewport(0, 3, 0, 0, 0, 0), viewport(1, 7, 0, 0, 3, 3))
 	c.await(time.Second, "lod 3 snapshot", func(f *proto.ServerFrame) bool { return f.Op == proto.OpTile && f.Tile.LOD == 3 })
-	s.g.Set(9, 9, true)
+	_, _, _ = s.g.Set(9, 9, true)
 	r := c.await(time.Second, "lod 3 delta", func(f *proto.ServerFrame) bool { return f.Op == proto.OpDelta && f.Delta.LOD == 3 })
 	var cells [proto.TileCells]uint8
 	r.f.Delta.ApplyDensity(&cells)
@@ -623,7 +623,7 @@ func TestShutdownNoticesAndClosesWith1001(t *testing.T) {
 		t.Fatalf("toggle on a frozen grid: %+v", r.f.Ack)
 	}
 	done := make(chan struct{})
-	go func() { s.h.Shutdown(context.Background()); close(done) }()
+	go func() { _ = s.h.Shutdown(context.Background()); close(done) }()
 	n := c.await(time.Second, "RESTARTING", func(f *proto.ServerFrame) bool { return f.Op == proto.OpNotice })
 	if n.f.Notice.Code != proto.NoticeRestarting || n.f.Notice.RetryAfterMs < 1000 || n.f.Notice.RetryAfterMs > 3000 {
 		t.Fatalf("notice = %+v", n.f.Notice)

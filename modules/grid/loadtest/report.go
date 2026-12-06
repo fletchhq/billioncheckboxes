@@ -187,9 +187,9 @@ func (r *run) report(measured time.Duration) *Report {
 func (rep *Report) Print(w io.Writer) {
 	mib := func(b uint64) string { return fmt.Sprintf("%.1f MiB", float64(b)/(1<<20)) }
 	s := rep.Server
-	fmt.Fprintf(w, "\nmeasured %v after a %v ramp\n", rep.Measured.Round(time.Second), rep.Options.Ramp)
-	fmt.Fprintf(w, "viewers     %v; max open %d, open at end %d\n", rep.Profiles, rep.MaxOpen, rep.OpenAtEnd)
-	fmt.Fprintf(w, "drops       %d unexpected closes %v; %d connect failures; %d reconnects; %d viewport churns\n",
+	_, _ = fmt.Fprintf(w, "\nmeasured %v after a %v ramp\n", rep.Measured.Round(time.Second), rep.Options.Ramp)
+	_, _ = fmt.Fprintf(w, "viewers     %v; max open %d, open at end %d\n", rep.Profiles, rep.MaxOpen, rep.OpenAtEnd)
+	_, _ = fmt.Fprintf(w, "drops       %d unexpected closes %v; %d connect failures; %d reconnects; %d viewport churns\n",
 		rep.Dropped, rep.CloseCodes, rep.ConnectFailures, rep.Reconnects, rep.ViewportChurns)
 	if len(rep.Errors) > 0 {
 		keys := make([]string, 0, len(rep.Errors))
@@ -198,17 +198,17 @@ func (rep *Report) Print(w io.Writer) {
 		}
 		sort.Strings(keys)
 		for _, k := range keys {
-			fmt.Fprintf(w, "  error ×%d: %s\n", rep.Errors[k], k)
+			_, _ = fmt.Fprintf(w, "  error ×%d: %s\n", rep.Errors[k], k)
 		}
 	}
-	fmt.Fprintf(w, "toggles     %d sent; acks %v; abusers got %d through\n", rep.TogglesSent, rep.Acks, rep.AbuserPassed)
-	fmt.Fprintf(w, "latency     ACK RTT p50 %.2fms p99 %.2fms; toggle → own DELTA p50 %.2fms p99 %.2fms (%d samples)\n",
+	_, _ = fmt.Fprintf(w, "toggles     %d sent; acks %v; abusers got %d through\n", rep.TogglesSent, rep.Acks, rep.AbuserPassed)
+	_, _ = fmt.Fprintf(w, "latency     ACK RTT p50 %.2fms p99 %.2fms; toggle → own DELTA p50 %.2fms p99 %.2fms (%d samples)\n",
 		ms(rep.AckRTTP50), ms(rep.AckRTTP99), ms(rep.PropagateP50), ms(rep.PropagateP99), rep.Propagated)
-	fmt.Fprintf(w, "received    %d messages, %s, frames %v\n", rep.MsgsIn, mib(rep.BytesIn), rep.FramesIn)
-	fmt.Fprintf(w, "server      %d samples: viewers max %d, applied %.0f/s, tick p50 %.2fms p99 %.2fms (median of 1 s samples), tick p99 max %.2fms\n",
+	_, _ = fmt.Fprintf(w, "received    %d messages, %s, frames %v\n", rep.MsgsIn, mib(rep.BytesIn), rep.FramesIn)
+	_, _ = fmt.Fprintf(w, "server      %d samples: viewers max %d, applied %.0f/s, tick p50 %.2fms p99 %.2fms (median of 1 s samples), tick p99 max %.2fms\n",
 		s.Samples, s.MaxViewers, s.AppliedPerSec, ms(s.TickP50Median), ms(s.TickP99Median), ms(s.TickP99Max))
-	fmt.Fprintf(w, "            RSS max %s, HeapAlloc max %s, Go memory max %s, goroutines max %d\n",
+	_, _ = fmt.Fprintf(w, "            RSS max %s, HeapAlloc max %s, Go memory max %s, goroutines max %d\n",
 		mib(s.RSSMax), mib(s.HeapAllocMax), mib(s.MemTotalMax), s.GoroutinesMax)
-	fmt.Fprintf(w, "            GC %d cycles, pause p99 max %.3fms; egress %.1f MB/s; CPU %.0f%% of all cores; evictions %d\n",
+	_, _ = fmt.Fprintf(w, "            GC %d cycles, pause p99 max %.3fms; egress %.1f MB/s; CPU %.0f%% of all cores; evictions %d\n",
 		s.GCCycles, ms(s.GCPauseP99Max), s.EgressBpsMean/1e6, s.CPUMean*100, s.Evictions)
 }

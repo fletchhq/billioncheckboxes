@@ -21,7 +21,7 @@ func assetResolver() assets.Resolver {
 	}
 	src := os.DirFS("resources")
 	m := assets.Manifest{Entries: map[string]assets.Asset{}}
-	fs.WalkDir(src, ".", func(p string, d fs.DirEntry, err error) error {
+	_ = fs.WalkDir(src, ".", func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || strings.HasPrefix(path.Base(p), ".") {
 			return nil
 		}

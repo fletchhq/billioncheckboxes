@@ -201,7 +201,7 @@ func (r *run) ticket(ctx context.Context, xff string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("ws-ticket: %s", resp.Status)
 	}
@@ -237,7 +237,7 @@ func (r *run) pollServer(ctx context.Context, end time.Time, log io.Writer) {
 			req, _ := http.NewRequestWithContext(ctx, http.MethodGet, r.base.String()+"/v1/stats", nil)
 			if resp, err := r.http.Do(req); err == nil {
 				err = json.NewDecoder(resp.Body).Decode(&st)
-				resp.Body.Close()
+				_ = resp.Body.Close()
 				if err == nil && now.After(r.measureFrom) {
 					r.stats.addServer(st)
 				}
@@ -247,7 +247,7 @@ func (r *run) pollServer(ctx context.Context, end time.Time, log io.Writer) {
 				if now.After(r.measureFrom) {
 					phase = "measure"
 				}
-				fmt.Fprintf(log, "%-7s open %5d  toggles %7d  applied/s %6.0f  tick p50 %5.2fms p99 %5.2fms  rss %4d MiB  heap %3d MiB  goroutines %5d  drops %d\n",
+				_, _ = fmt.Fprintf(log, "%-7s open %5d  toggles %7d  applied/s %6.0f  tick p50 %5.2fms p99 %5.2fms  rss %4d MiB  heap %3d MiB  goroutines %5d  drops %d\n",
 					phase, r.stats.open.Load(), r.stats.togglesSent.Load(), st.ClicksPerSec,
 					ms(st.TickP50), ms(st.TickP99), st.RSS>>20, st.HeapAlloc>>20, st.Goroutines, r.stats.dropped.Load())
 			}

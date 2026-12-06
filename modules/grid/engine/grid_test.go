@@ -14,7 +14,7 @@ func newMemStore(tb testing.TB) *Store {
 	if err != nil {
 		tb.Fatal(err)
 	}
-	tb.Cleanup(func() { s.Close() })
+	tb.Cleanup(func() { _ = s.Close() })
 	return s
 }
 
@@ -125,7 +125,7 @@ func TestSetRejectsBoxesOutsideTheWorld(t *testing.T) {
 
 func TestFrozenGridRefusesSets(t *testing.T) {
 	g := newMemGrid(t)
-	g.Set(5, 5, true)
+	_, _, _ = g.Set(5, 5, true)
 	g.Freeze()
 	prev, delta, err := g.Set(5, 5, false)
 	if !errors.Is(err, ErrFrozen) || !prev || delta != 0 || !g.Get(5, 5) {
@@ -136,9 +136,9 @@ func TestFrozenGridRefusesSets(t *testing.T) {
 func TestSetMarksDirtyHeatAndClicks(t *testing.T) {
 	g := newMemGrid(t)
 	tile := TileOf(130, 70) // tile (2, 1) = 514
-	g.Set(130, 70, true)
-	g.Set(130, 70, true) // no-op: no mark, no heat
-	g.Set(131, 70, true)
+	_, _, _ = g.Set(130, 70, true)
+	_, _, _ = g.Set(130, 70, true) // no-op: no mark, no heat
+	_, _, _ = g.Set(131, 70, true)
 	if got := g.SwapDirty(int(tile >> 6)); got != 1<<(tile&63) {
 		t.Fatalf("dirty word = %#x, want %#x", got, uint64(1)<<(tile&63))
 	}
@@ -164,14 +164,14 @@ func TestSparksKeepTheNewestBoxes(t *testing.T) {
 		t.Fatalf("empty ring gave %v, %d", got, cur)
 	}
 	for i := range uint16(3) {
-		g.Set(i, 2*i, true)
+		_, _, _ = g.Set(i, 2*i, true)
 	}
 	got, cur = sp.Since(0, 32, nil)
 	if want := []Point{{0, 0}, {1, 2}, {2, 4}}; len(got) != 3 || got[0] != want[0] || got[2] != want[2] || cur != 3 {
 		t.Fatalf("Since = %v, %d; want %v, 3", got, cur, want)
 	}
 	for i := range uint16(2000) {
-		g.Set(i, 100, true)
+		_, _, _ = g.Set(i, 100, true)
 	}
 	got, cur = sp.Since(cur, 32, got[:0])
 	if len(got) != 32 || got[31] != (Point{1999, 100}) || cur != 2003 {
@@ -329,7 +329,7 @@ func FuzzSet(f *testing.F) {
 	if err != nil {
 		f.Fatal(err)
 	}
-	f.Cleanup(func() { s.Close() })
+	f.Cleanup(func() { _ = s.Close() })
 	g := s.Grid()
 	f.Fuzz(func(t *testing.T, ops []byte) {
 		m := model{}
@@ -374,7 +374,7 @@ func FuzzSet(f *testing.F) {
 		}
 		check(int64(len(m)))
 		for p := range m {
-			g.Set(p.X, p.Y, false)
+			_, _, _ = g.Set(p.X, p.Y, false)
 		}
 		check(0)
 	})

@@ -68,7 +68,20 @@ type cdpReply struct {
 func launchBrowser(t *testing.T, url string) *browser {
 	t.Helper()
 	bin := findChrome(t)
-	profile := t.TempDir()
+	// Not t.TempDir: Chrome's helper processes can still write to the
+	// profile for a moment after the browser is killed.
+	profile, err := os.MkdirTemp("", "obc-chrome-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		for range 20 {
+			if os.RemoveAll(profile) == nil {
+				return
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+	})
 	ctx, cancel := context.WithCancel(context.Background())
 	cmd := exec.CommandContext(ctx, bin, "--headless=new", "--no-sandbox", "--no-first-run", "--no-default-browser-check",
 		"--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--hide-scrollbars", "--mute-audio",
@@ -78,7 +91,7 @@ func launchBrowser(t *testing.T, url string) *browser {
 		cancel()
 		t.Fatalf("start %s: %v", bin, err)
 	}
-	t.Cleanup(func() { cancel(); cmd.Wait() })
+	t.Cleanup(func() { cancel(); _ = cmd.Wait() })
 	found := make(chan string, 1)
 	go func() {
 		sc := bufio.NewScanner(stderr)
@@ -103,8 +116,8 @@ func launchBrowser(t *testing.T, url string) *browser {
 			continue
 		}
 		var targets []struct{ Type, WebSocketDebuggerURL string }
-		json.NewDecoder(res.Body).Decode(&targets)
-		res.Body.Close()
+		_ = json.NewDecoder(res.Body).Decode(&targets)
+		_ = res.Body.Close()
 		for _, tg := range targets {
 			if tg.Type == "page" {
 				pageWS = tg.WebSocketDebuggerURL
@@ -120,7 +133,7 @@ func launchBrowser(t *testing.T, url string) *browser {
 	}
 	c.SetReadLimit(64 << 20)
 	b := &browser{t: t, c: c, waits: map[int]chan cdpReply{}}
-	t.Cleanup(func() { c.CloseNow() })
+	t.Cleanup(func() { _ = c.CloseNow() })
 	go b.read()
 	b.call("Runtime.enable", nil)
 	b.call("Log.enable", nil)
@@ -163,7 +176,7 @@ func (b *browser) read() {
 					Description string
 				}
 			}
-			json.Unmarshal(m.Params, &p)
+			_ = json.Unmarshal(m.Params, &p)
 			if p.Type == "error" || p.Type == "warning" || p.Type == "assert" {
 				parts := []string{}
 				for _, a := range p.Args {
@@ -177,7 +190,7 @@ func (b *browser) read() {
 			var p struct {
 				Entry struct{ Level, Source, Text, URL string }
 			}
-			json.Unmarshal(m.Params, &p)
+			_ = json.Unmarshal(m.Params, &p)
 			// SwiftShader reports its own screenshot readbacks as warnings.
 			if strings.Contains(p.Entry.Text, "GPU stall due to ReadPixels") {
 				break
@@ -231,7 +244,7 @@ func (b *browser) eval(expr string) json.RawMessage {
 			Exception struct{ Description string }
 		}
 	}
-	json.Unmarshal(res, &r)
+	_ = json.Unmarshal(res, &r)
 	if r.ExceptionDetails != nil {
 		b.t.Fatalf("eval %q: %s %s", expr, r.ExceptionDetails.Text, r.ExceptionDetails.Exception.Description)
 	}
@@ -269,7 +282,7 @@ func (b *browser) key(k, code string, keyCode int) {
 func (b *browser) screenshot(path string) {
 	b.t.Helper()
 	var r struct{ Data string }
-	json.Unmarshal(b.call("Page.captureScreenshot", map[string]any{"format": "png"}), &r)
+	_ = json.Unmarshal(b.call("Page.captureScreenshot", map[string]any{"format": "png"}), &r)
 	png, err := base64.StdEncoding.DecodeString(r.Data)
 	if err != nil {
 		b.t.Fatal(err)

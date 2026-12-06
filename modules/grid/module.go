@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"hash/crc32"
 	"log/slog"
-	"net/netip"
 	"runtime/debug"
 	"strings"
 	"sync"
@@ -44,8 +43,6 @@ type Options struct {
 	TicketSecret []byte
 	// TicketTTL is how long a join ticket works. Default 10 minutes.
 	TicketTTL time.Duration
-	// TrustedProxies are the CIDRs whose X-Forwarded-For is believed.
-	TrustedProxies []string
 	// UpgradesPerMinute limits /ws and /ws-ticket per client address.
 	// Default 30.
 	UpgradesPerMinute int
@@ -63,6 +60,7 @@ type Module struct {
 	mu        sync.Mutex
 	store     *engine.Store
 	hub       *hub.Hub
+	auditor   *engine.Auditor
 	stopAudit context.CancelFunc
 	auditDone chan struct{}
 }
@@ -75,13 +73,6 @@ func (m *Module) Name() string { return "grid" }
 
 // Register implements fletch.Module.
 func (m *Module) Register(a *fletch.App) error {
-	for _, c := range m.opts.TrustedProxies {
-		if _, err := netip.ParsePrefix(c); err != nil {
-			if _, err := netip.ParseAddr(c); err != nil {
-				return fmt.Errorf("grid: trusted proxy %q is not a CIDR or IP address", c)
-			}
-		}
-	}
 	secret := m.opts.TicketSecret
 	if len(secret) == 0 {
 		secret = make([]byte, 32)
@@ -104,6 +95,10 @@ func (m *Module) Register(a *fletch.App) error {
 	a.OnShutdown(m.close)
 	m.routes(a)
 	a.Command(m.command())
+	if err := m.jobs(a.Quiver()); err != nil {
+		return err
+	}
+	a.OnStart(enqueueOG(a.Quiver()))
 	return nil
 }
 
@@ -158,11 +153,12 @@ func (m *Module) open(ctx context.Context) error {
 	m.store, m.hub = s, h
 	if m.opts.AuditInterval > 0 {
 		actx, cancel := context.WithCancel(context.Background())
+		m.auditor = engine.NewAuditor(s.Grid(), slog.Default())
 		m.stopAudit, m.auditDone = cancel, make(chan struct{})
-		go func() {
+		go func(a *engine.Auditor) {
 			defer close(m.auditDone)
-			engine.NewAuditor(s.Grid(), slog.Default()).Run(actx, m.opts.AuditInterval)
-		}()
+			a.Run(actx, m.opts.AuditInterval)
+		}(m.auditor)
 	}
 	return nil
 }
@@ -176,10 +172,14 @@ func (m *Module) close(ctx context.Context) error {
 		return nil
 	}
 	m.store.Grid().Freeze()
-	m.hub.Shutdown(ctx)
+	if err := m.hub.Shutdown(ctx); err != nil {
+		slog.Warn("grid: viewers did not all close before the deadline", "err", err)
+	}
 	if m.stopAudit != nil {
 		m.stopAudit()
 		<-m.auditDone
 	}
-	return m.store.Close()
+	s := m.store
+	m.store, m.hub = nil, nil
+	return s.Close()
 }

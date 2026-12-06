@@ -1,6 +1,10 @@
 # Merged over the base files when FLETCH_ENV or APP_ENV is production.
 app:
   url: ${APP_URL:-https://obc.wtz.nz}
+http:
+  # Caddy reaches the app over a private Docker network; nothing public can
+  # connect from these ranges.
+  trusted_proxies: [127.0.0.1, "::1", 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
 database:
   auto_migrate: false
 grid:

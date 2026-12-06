@@ -66,13 +66,14 @@ Use the CLI form: it works the same in every client. The MCP tool of the same na
 
 ### Active setup
 
-- Modules: `grid`
+- Modules: `grid`, `ops`
 - Subsystems: assets=assets.default, auth=auth.noauth, cache=cache.memory, images=images.local, mailer=mail.outbox, pubsub=pubsub.memory, quiver=quiver.sqlite, sessions=auth.dbsessions, storage=storage.signed
-- Config environment: `development` (5 files)
+- Config environment: `development` (6 files)
 - Storage disks: `local` (storage.signed, default)
+- Job kinds: `grid.og`, `grid.snapshot`, `pulse.prune`
 - Elements: `<f:icon>`
 - Image presets: none
-- App commands: `grid`
+- App commands: `admin`, `grid`
 
 ### Skills
 
@@ -87,7 +88,9 @@ Use the CLI form: it works the same in every client. The MCP tool of the same na
 - `.agents/skills/modules/SKILL.md`: Use when adding a feature, a module, or code that crosses modules: routes, handlers, services, views, jobs, events, or policies.
 - `.agents/skills/multi-node/SKILL.md`: Use when running Fletch on more than one node, choosing a pub/sub or session backend, or gating a deploy on Live state changes.
 - `.agents/skills/pubsub-and-events/SKILL.md`: Use when publishing or handling domain events, fanning out to Live pages, or choosing a pub/sub backend.
+- `.agents/skills/pulse/SKILL.md` (pulse): Use when wiring, configuring, or debugging github.com/fletchhq/pulse telemetry collectors, stores, or the pulsesight Sight plugin.
 - `.agents/skills/routes-and-auth/SKILL.md`: Use when adding a route, a typed input, an authorization rule, sign-in, sessions, two-factor or passkey login, OAuth providers, or tokens.
+- `.agents/skills/sight/SKILL.md` (sight): Use when building or changing a Sight back-office panel or plugin: resources, sections, fields, rich text, widgets, uploads, actions, dashboards, trash, impersonation, quiversight.
 - `.agents/skills/storage/SKILL.md`: Use when storing files or uploads, adding a storage disk, or serving stored objects.
 - `.agents/skills/testing/SKILL.md`: Use when writing or running tests for routes, Live pages, jobs, events, mail, or admin panels.
 <!-- fletch:end -->

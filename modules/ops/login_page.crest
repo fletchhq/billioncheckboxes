@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Sign in · One Billion Checkboxes ops</title>
+  <link rel="stylesheet" href="/ops/login.css">
+</head>
+<body>
+  <main class="login">
+    <h1>Ops console</h1>
+    <p class="lede">One Billion Checkboxes</p>
+    {if l.Error != ""}<p class="error" role="alert">{l.Error}</p>{/if}
+    <form method="post" action="/ops/login">
+      <input type="hidden" name="_csrf" value={l.CSRF}>
+      <input type="hidden" name="next" value={l.Next}>
+      <label for="email">Email</label>
+      <input id="email" type="email" name="email" autocomplete="username" required value={l.Email}>
+      <label for="password">Password</label>
+      <input id="password" type="password" name="password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+    </form>
+  </main>
+</body>
+</html>

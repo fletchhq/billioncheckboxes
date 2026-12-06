@@ -58,7 +58,9 @@ func TestGoldenVectorsInBrowser(t *testing.T) {
 	mux := http.NewServeMux()
 	mux.Handle("/js/", http.StripPrefix("/js/", http.FileServer(http.Dir("../resources/js"))))
 	mux.Handle("/proto/", http.StripPrefix("/proto/", http.FileServer(http.Dir("../testdata/proto"))))
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("<!doctype html><title>golden</title>")) })
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("<!doctype html><title>golden</title>"))
+	})
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
 
@@ -123,7 +125,7 @@ func TestBrowserClient(t *testing.T) {
 	clean := func(t *testing.T, b *browser) {
 		t.Helper()
 		var csp []string
-		json.Unmarshal(b.eval("window.__csp"), &csp)
+		_ = json.Unmarshal(b.eval("window.__csp"), &csp)
 		if len(csp) > 0 {
 			t.Errorf("CSP violations: %v", csp)
 		}
@@ -172,8 +174,8 @@ func TestBrowserClient(t *testing.T) {
 				var st struct{ Checked int }
 				resp, err := http.Get(base + "/v1/stats")
 				if err == nil {
-					json.NewDecoder(resp.Body).Decode(&st)
-					resp.Body.Close()
+					_ = json.NewDecoder(resp.Body).Decode(&st)
+					_ = resp.Body.Close()
 				}
 				if st.Checked >= 2 || time.Now().After(deadline) {
 					if st.Checked < 2 {
@@ -230,15 +232,15 @@ func remoteToggle(t *testing.T, addr string, x, y uint16) {
 		t.Fatal(err)
 	}
 	var ticket struct{ URL string }
-	json.NewDecoder(resp.Body).Decode(&ticket)
-	resp.Body.Close()
+	_ = json.NewDecoder(resp.Body).Decode(&ticket)
+	_ = resp.Body.Close()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	ws, _, err := websocket.Dial(ctx, "ws://"+addr+ticket.URL, &websocket.DialOptions{Subprotocols: []string{proto.Subprotocol}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer ws.CloseNow()
+	defer func() { _ = ws.CloseNow() }()
 	awaitOp(t, ws, proto.OpHello)
 	msg := proto.AppendClient(nil, proto.ClientFrame{Op: proto.OpToggle, Toggle: proto.Toggle{X: x, Y: y, V: true, CSeq: 1}})
 	if err := ws.Write(ctx, websocket.MessageBinary, msg); err != nil {

@@ -83,6 +83,19 @@ type Ticket struct {
 }
 
 func (m *Module) wsTicket(w http.ResponseWriter, r *http.Request) {
+	_, h := m.current()
+	if h == nil {
+		w.Header().Set("Retry-After", "2")
+		http.Error(w, "the grid is not open", http.StatusServiceUnavailable)
+		return
+	}
+	if status, retry := h.Admission(r); status != 0 {
+		if retry > 0 {
+			w.Header().Set("Retry-After", strconv.Itoa(int(retry.Seconds())))
+		}
+		http.Error(w, http.StatusText(status), status)
+		return
+	}
 	expires := time.Now().Add(m.opts.TicketTTL)
 	u, err := m.tickets.SignAt("/ws", expires)
 	if err != nil {
@@ -91,7 +104,7 @@ func (m *Module) wsTicket(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
-	json.NewEncoder(w).Encode(Ticket{URL: u, Expires: expires.UTC().Truncate(time.Second)})
+	_ = json.NewEncoder(w).Encode(Ticket{URL: u, Expires: expires.UTC().Truncate(time.Second)})
 }
 
 func (m *Module) verifyTicket(next http.Handler) http.Handler {
@@ -122,5 +135,5 @@ func (m *Module) statsJSON(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "max-age=1")
-	json.NewEncoder(w).Encode(h.Stats())
+	_ = json.NewEncoder(w).Encode(h.Stats())
 }

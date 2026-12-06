@@ -84,6 +84,7 @@ export class Hud {
     for (const el of this.els("live-dot")) el.classList.toggle("off", !open);
     if (open && s) this.set("summary", `live · ${int(s.viewers)} here · ${int(s.clicksPerSec)} clicks/sec`);
     else if (state === "waiting") this.set("summary", `offline · retrying in ${Math.ceil(wait / 1000)} s`);
+    else if (state === "polling") this.set("summary", "server busy · read-only, updating every 3 s");
     else if (!open) this.set("summary", "connecting…");
   }
 
