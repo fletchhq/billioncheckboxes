@@ -1,5 +1,6 @@
 .fletch/bin/
 .fletch/cache/
+.fletch/dev/
 .crest/bin/
 .crest/cache/
 *.db
@@ -12,3 +13,4 @@ config/master.key
 config/credentials/*.key
 .env.local
 .env.*.local
+.ship/
