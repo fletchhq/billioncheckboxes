@@ -1,0 +1,25 @@
+// Package views holds the templates of the home module.
+package views
+
+import (
+	"strconv"
+
+	_ "github.com/fletchhq/billioncheckboxes/ui/components"
+	_ "github.com/fletchhq/billioncheckboxes/ui/layouts"
+)
+
+// Note is one line of the home page.
+type Note struct {
+	ID   int64
+	Body string
+}
+
+// Index is the home page, rendered inside the app layout. Its template is
+// index.crest.
+type Index struct {
+	Name  string
+	Notes []Note
+}
+
+// NoteCount is the number of notes shown, for the badge.
+func (i Index) NoteCount() string { return strconv.Itoa(len(i.Notes)) }

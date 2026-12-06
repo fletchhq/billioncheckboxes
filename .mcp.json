@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "fletch": {
+      "args": [
+        "mcp"
+      ],
+      "command": "fletch"
+    }
+  }
+}

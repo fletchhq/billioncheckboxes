@@ -1,0 +1,14 @@
+.fletch/bin/
+.fletch/cache/
+.crest/bin/
+.crest/cache/
+*.db
+*.db-shm
+*.db-wal
+storage/*
+!storage/.gitkeep
+public/dist/
+config/master.key
+config/credentials/*.key
+.env.local
+.env.*.local
