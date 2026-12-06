@@ -1,7 +1,7 @@
 # One Billion Checkboxes
 
 A 32,768 × 32,768 multiplayer grid (1,073,741,824 boxes) served from a single pure-Go binary
-(`CGO_ENABLED=0`) on one Vultr VPS. It is an open-source showcase for
+(`CGO_ENABLED=0`). It is an open-source showcase for
 [Fletch](https://fletch.page), an all-Go full-stack web framework, and runs at
 [obc.wtz.nz](https://obc.wtz.nz).
 

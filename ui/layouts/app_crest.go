@@ -41,13 +41,13 @@ var crestTplApp2 = slot.Template{
 }
 
 var crestTplApp3 = slot.Template{
-	Fingerprint: "fbc0464a51b17664",
+	Fingerprint: "61e19da007d12ae7",
 	Statics: []string{
 		"<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n  <title><!--f0-->",
 		"<!--/f0--></title>\n  <script data-fa=\"1:src\"",
 		"></script>\n  <link rel=\"icon\" type=\"image/svg+xml\" data-fa=\"2:href\"",
 		">\n  <link rel=\"stylesheet\" data-fa=\"3:href\"",
-		">\n  <!--f4-->",
+		">\n  <script defer src=\"https://cloud.umami.is/script.js\" data-website-id=\"af8d8366-f171-48f8-ad09-52986276e321\"></script>\n  <!--f4-->",
 		"<!--/f4-->\n</head>\n<body>\n  <!--f5-->",
 		"<!--/f5-->\n  <script type=\"module\" data-fa=\"6:src\"",
 		"></script>\n  <!--f7-->",
@@ -67,7 +67,7 @@ func (a App) Render(ctx context.Context, crestW io.Writer) error {
 	crestCW.Attr("href", crest.AssetURL(ctx, "img/favicon.svg"))
 	crestCW.Raw(">\n  <link rel=\"stylesheet\"")
 	crestCW.Attr("href", crest.AssetURL(ctx, "css/app.css"))
-	crestCW.Raw(">\n  ")
+	crestCW.Raw(">\n  <script defer src=\"https://cloud.umami.is/script.js\" data-website-id=\"af8d8366-f171-48f8-ad09-52986276e321\"></script>\n  ")
 	if a.Head != nil {
 		crestCW.Component(ctx, a.Head)
 	}

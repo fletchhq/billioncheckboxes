@@ -32,7 +32,7 @@ func TestPageCarriesTheReviewedCopyAndShareTags(t *testing.T) {
 		"Start clicking</button>",
 		`<span class="cta-2-title">How it works</span>`,
 		"obc.wtz.nz · One pure-Go binary · Built with Fletch",
-		"One Billion Checkboxes is a 32,768 × 32,768 multiplayer grid (1,073,741,824 boxes) served from a single pure-Go binary (CGO_ENABLED=0) on one Vultr VPS.",
+		"One Billion Checkboxes is a 32,768 × 32,768 multiplayer grid (1,073,741,824 boxes) served from a single pure-Go binary (CGO_ENABLED=0).",
 		"<h3>Memory & Storage</h3>", "<h3>Live Multiplayer</h3>", "<h3>The Canvas</h3>", "<h3>Bots & Rules</h3>",
 		"every toggle is lock-free and zero-allocation via atomic.Uint64.Or and .And.",
 		"Sight v0.3.0, and Pulse v0.1.0, deployed with Ship. Source code is dual-licensed MIT / Apache-2.0",

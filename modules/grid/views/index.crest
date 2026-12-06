@@ -117,8 +117,10 @@
           <div><dt>Bitset, one bit a box</dt><dd class="mono">{i.BitsText()}</dd></div>
           <div><dt>Counter pyramid</dt><dd class="mono">{i.CountersText()}</dd></div>
         </dl>
-        <p class="drawer-host"><span class="tag mono">1 process · no Node · no Redis</span></p>
-        <p class="drawer-host">Served from a Vultr VPS at obc.wtz.nz · <a href="https://fletch.page" rel="noopener" target="_blank">fletch.page ↗</a></p>
+        <div class="drawer-foot">
+          <span class="tag mono">1 process · no Node · no Redis</span>
+          <a class="drawer-link" href="https://fletch.page" rel="noopener" target="_blank">fletch.page ↗</a>
+        </div>
         <p class="drawer-host mono" data-bind="t-render"></p>
       </div>
     </section>
@@ -195,7 +197,7 @@
     <dialog id="about" class="sheet" aria-labelledby="about-title">
       <div class="sheet-head"><h2 id="about-title">How it works</h2><button type="button" class="chip-btn" data-act="close" aria-label="Close">×</button></div>
       <div class="sheet-body">
-        <p>One Billion Checkboxes is a 32,768 × 32,768 multiplayer grid (1,073,741,824 boxes) served from a single pure-Go binary (CGO_ENABLED=0) on one Vultr VPS. It is an open-source showcase for Fletch, an all-Go full-stack web framework. The telemetry panel in the top-right streams live runtime/metrics from the server every second, so you can watch Go heap, process RSS, GC pauses, goroutines, clicks per second, and online viewers as people click.</p>
+        <p>One Billion Checkboxes is a 32,768 × 32,768 multiplayer grid (1,073,741,824 boxes) served from a single pure-Go binary (CGO_ENABLED=0). It is an open-source showcase for Fletch, an all-Go full-stack web framework. The telemetry panel in the top-right streams live runtime/metrics from the server every second, so you can watch Go heap, process RSS, GC pauses, goroutines, clicks per second, and online viewers as people click.</p>
         <div class="callouts">
           <section class="callout"><h3>Memory &amp; Storage</h3><p>The entire grid lives off-heap in a single MAP_SHARED memory-mapped file (grid.obc): a 128 MiB bitset plus a 1.33 MiB mipmap pyramid. Go's garbage collector never scans it (~1.5 MiB idle heap, ~10 ms cold starts), and every toggle is lock-free and zero-allocation via atomic.Uint64.Or and .And.</p></section>
           <section class="callout"><h3>Live Multiplayer</h3><p>A 16-shard WebSocket hub coalesces updates at 20 Hz over the binary obc.v1 protocol. Each tick, dirty tiles are XOR-diffed against their shadows, encoded once, and fanned out to every viewer watching that tile.</p></section>

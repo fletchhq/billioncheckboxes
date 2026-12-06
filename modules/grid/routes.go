@@ -44,11 +44,12 @@ func favicon(w http.ResponseWriter, r *http.Request) {
 }
 
 // pageSecurity is the page's strict CSP: same-origin scripts, styles,
-// fonts, and sockets, inline code only with the request's nonce, and no
+// fonts, and sockets (plus Umami's script and beacon origins), inline code only with the request's nonce, and no
 // eval. The client sets styles through the CSSOM, which CSP does not cover.
 func pageSecurity() func(http.Handler) http.Handler {
 	cfg := secure.Default()
-	cfg.CSP["connect-src"] = []string{"'self'"}
+	cfg.CSP["script-src"] = append(cfg.CSP["script-src"], "https://cloud.umami.is")
+	cfg.CSP["connect-src"] = []string{"'self'", "https://gateway.umami.is"}
 	cfg.CSP["font-src"] = []string{"'self'"}
 	cfg.CSP["img-src"] = []string{"'self'", "data:", "blob:"}
 	cfg.CSP["manifest-src"] = []string{"'self'"}

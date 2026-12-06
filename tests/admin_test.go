@@ -170,6 +170,9 @@ func TestAdminLoginWorksAndLogoutEndsTheSession(t *testing.T) {
 	if csp == "" || strings.Contains(csp, "unsafe-inline") || strings.Contains(csp, "unsafe-eval") {
 		t.Errorf("admin CSP = %q", csp)
 	}
+	if strings.Contains(csp, "umami") || strings.Contains(dash, "umami") {
+		t.Error("the admin dashboard references Umami")
+	}
 	page := b.get("/admin/pages/grid").RequireStatus(http.StatusOK).Text()
 	for _, want := range []string{`data-op="checkpoint"`, `data-op="audit"`, `data-op="freeze"`} {
 		if !strings.Contains(page, want) {

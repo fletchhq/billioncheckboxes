@@ -7,6 +7,7 @@
   <script src={asset("js/theme.js")}></script>
   <link rel="icon" type="image/svg+xml" href={asset("img/favicon.svg")}>
   <link rel="stylesheet" href={asset("css/app.css")}>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="af8d8366-f171-48f8-ad09-52986276e321"></script>
   <slot name="head" />
 </head>
 <body>

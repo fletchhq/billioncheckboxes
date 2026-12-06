@@ -42,13 +42,13 @@ func TestAppServesTheGridPage(t *testing.T) {
 	start(t, tk)
 	res := tk.Get("/").RequireStatus(200)
 	body := res.Text()
-	for _, want := range []string{`data-checked="0"`, `id="landing"`, `<meta property="og:title" content="One Billion Checkboxes">`, "0.000%"} {
+	for _, want := range []string{`data-checked="0"`, `id="landing"`, `<meta property="og:title" content="One Billion Checkboxes">`, "0.000%", `<script defer src="https://cloud.umami.is/script.js" data-website-id="af8d8366-f171-48f8-ad09-52986276e321"></script>`} {
 		if !strings.Contains(body, want) {
 			t.Fatalf("grid page lacks %q:\n%s", want, body)
 		}
 	}
 	csp := res.Header.Get("Content-Security-Policy")
-	for _, want := range []string{"script-src 'self' 'nonce-", "connect-src 'self'", "font-src 'self'"} {
+	for _, want := range []string{"script-src 'self' 'nonce-", "https://cloud.umami.is", "connect-src 'self' https://gateway.umami.is", "font-src 'self'"} {
 		if !strings.Contains(csp, want) {
 			t.Errorf("CSP %q lacks %q", csp, want)
 		}
