@@ -11,6 +11,7 @@ import (
 	"github.com/fletchhq/fletch/crest"
 	"github.com/fletchhq/fletch/crest/slot"
 	"io"
+	"strconv"
 
 	"github.com/fletchhq/sight/ui"
 )
@@ -138,6 +139,120 @@ var crestTplOpsPage11 = slot.Template{
 }
 
 var crestTplOpsPage12 = slot.Template{
+	Fingerprint: "2ad03160ba590ed5",
+	Statics: []string{
+		"<!--f0-->",
+		"<!--/f0-->",
+	},
+	Kinds: []slot.SlotKind{slot.Component},
+	Names: []string{""},
+}
+
+var crestTplOpsPage13 = slot.Template{
+	Fingerprint: "2ad03160ba590ed5",
+	Statics: []string{
+		"<!--f0-->",
+		"<!--/f0-->",
+	},
+	Kinds: []slot.SlotKind{slot.Component},
+	Names: []string{""},
+}
+
+var crestTplOpsPage14 = slot.Template{
+	Fingerprint: "2ad03160ba590ed5",
+	Statics: []string{
+		"<!--f0-->",
+		"<!--/f0-->",
+	},
+	Kinds: []slot.SlotKind{slot.Component},
+	Names: []string{""},
+}
+
+var crestTplOpsPage15 = slot.Template{
+	Fingerprint: "cdff02067dfebbdb",
+	Statics: []string{
+		"\n          <tr><td><!--f0-->",
+		"<!--/f0--></td><td class=\"mono\" data-limit-current><!--f1-->",
+		"<!--/f1--></td><td class=\"mono\"><!--f2-->",
+		"<!--/f2--></td></tr>\n          ",
+	},
+	Kinds: []slot.SlotKind{slot.Text, slot.Text, slot.Text},
+	Names: []string{"", "", ""},
+}
+
+var crestTplOpsPage16 = slot.Template{
+	Fingerprint: "637fd3db6fcc4001",
+	Statics: []string{
+		"\n    <form class=\"card-body\" data-op=\"save-limits\" novalidate data-fa=\"0:data-f-submit\"",
+		">\n      <div class=\"form-grid\">\n        <div class=\"field\"><label class=\"label\" for=\"lim-conn-rate\">Per connection, toggles a second</label><input id=\"lim-conn-rate\" name=\"conn_rate\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\" data-fa=\"1:value\"",
+		"></div>\n        <div class=\"field\"><label class=\"label\" for=\"lim-conn-burst\">Per connection, burst</label><input id=\"lim-conn-burst\" name=\"conn_burst\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\" data-fa=\"2:value\"",
+		"></div>\n        <div class=\"field\"><label class=\"label\" for=\"lim-ip-rate\">Per address, toggles a second</label><input id=\"lim-ip-rate\" name=\"ip_rate\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\" data-fa=\"3:value\"",
+		"></div>\n        <div class=\"field\"><label class=\"label\" for=\"lim-ip-burst\">Per address, burst</label><input id=\"lim-ip-burst\" name=\"ip_burst\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\" data-fa=\"4:value\"",
+		"></div>\n        <div class=\"field\"><label class=\"label\" for=\"lim-global-rate\">Server-wide, toggles a second</label><input id=\"lim-global-rate\" name=\"global_rate\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\" data-fa=\"5:value\"",
+		"></div>\n        <div class=\"field\"><label class=\"label\" for=\"lim-global-burst\">Server-wide, burst</label><input id=\"lim-global-burst\" name=\"global_burst\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\" data-fa=\"6:value\"",
+		"></div>\n        <div class=\"field\"><span class=\"label\">Server-wide limit</span><input type=\"hidden\" name=\"global_on\" value=\"false\"><label class=\"check-row\" for=\"lim-global-on\"><input id=\"lim-global-on\" type=\"checkbox\" name=\"global_on\" value=\"true\" data-fa=\"7:checked\"",
+		"><span>Enforce the server-wide limit</span></label></div>\n      </div>\n      <div class=\"page-actions\">\n        <button class=\"btn btn-primary\" type=\"submit\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-check\"></use></svg>Save limits</button>\n        <button class=\"btn\" type=\"button\" data-op=\"reset-limits\" data-fa=\"8:data-f-click\"",
+		"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-loader\"></use></svg>Reset to defaults</button>\n      </div>\n    </form>\n    ",
+	},
+	Kinds: []slot.SlotKind{slot.Attr, slot.Attr, slot.Attr, slot.Attr, slot.Attr, slot.Attr, slot.Attr, slot.Attr, slot.Attr},
+	Names: []string{"data-f-submit", "value", "value", "value", "value", "value", "value", "checked", "data-f-click"},
+}
+
+var crestTplOpsPage17 = slot.Template{
+	Fingerprint: "36cedc0f85dd6f09",
+	Statics: []string{
+		"\n    <div class=\"card-body\">\n      <p class=\"help\">Changes apply to every open and new connection at once and survive restarts. A rate of 0 is no limit at that level; a burst of 0 is one second's rate. Exempt addresses skip every limit.</p>\n      <p><!--f0-->",
+		"<!--/f0--> <!--f1-->",
+		"<!--/f1--></p>\n    </div>\n    <div class=\"table-scroll\">\n      <table class=\"table\" data-limits>\n        <caption class=\"sr-only\">Toggle limits in force and their defaults</caption>\n        <thead><tr><th scope=\"col\">Level</th><th scope=\"col\">In force</th><th scope=\"col\">Default</th></tr></thead>\n        <tbody>\n          <!--f2-->",
+		"<!--/f2-->\n        </tbody>\n      </table>\n    </div>\n    <!--f3-->",
+		"<!--/f3-->\n  ",
+	},
+	Kinds: []slot.SlotKind{slot.Block, slot.Block, slot.List, slot.Block},
+	Names: []string{"", "", "", ""},
+}
+
+var crestTplOpsPage18 = slot.Template{
+	Fingerprint: "2ad03160ba590ed5",
+	Statics: []string{
+		"<!--f0-->",
+		"<!--/f0-->",
+	},
+	Kinds: []slot.SlotKind{slot.Component},
+	Names: []string{""},
+}
+
+var crestTplOpsPage19 = slot.Template{
+	Fingerprint: "2ad03160ba590ed5",
+	Statics: []string{
+		"<!--f0-->",
+		"<!--/f0-->",
+	},
+	Kinds: []slot.SlotKind{slot.Component},
+	Names: []string{""},
+}
+
+var crestTplOpsPage20 = slot.Template{
+	Fingerprint: "5935bde1507c33d6",
+	Statics: []string{
+		"<p>Your address: <span class=\"mono\" data-my-prefix><!--f0-->",
+		"<!--/f0--></span> <!--f1-->",
+		"<!--/f1--></p>",
+	},
+	Kinds: []slot.SlotKind{slot.Text, slot.Block},
+	Names: []string{"", ""},
+}
+
+var crestTplOpsPage21 = slot.Template{
+	Fingerprint: "f8091b8b32dc270e",
+	Statics: []string{
+		"<div class=\"page-actions\"><button class=\"btn btn-primary\" type=\"button\" data-op=\"exempt-me\" data-fa=\"0:data-f-click\"",
+		"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-zap\"></use></svg>Exempt my address</button></div>",
+	},
+	Kinds: []slot.SlotKind{slot.Attr},
+	Names: []string{"data-f-click"},
+}
+
+var crestTplOpsPage22 = slot.Template{
 	Fingerprint: "ab6cf3e704689bee",
 	Statics: []string{
 		"<th scope=\"col\"><span class=\"sr-only\">Actions</span></th>",
@@ -146,21 +261,100 @@ var crestTplOpsPage12 = slot.Template{
 	Names: []string{},
 }
 
-var crestTplOpsPage13 = slot.Template{
-	Fingerprint: "acdc47cd31fa4808",
+var crestTplOpsPage23 = slot.Template{
+	Fingerprint: "ed2c4b81d84e698e",
+	Statics: []string{
+		"<td><button class=\"btn btn-sm\" type=\"button\" data-op=\"unexempt\" data-fa=\"0:data-prefix 1:data-f-click\"",
+		"",
+		">Remove</button></td>",
+	},
+	Kinds: []slot.SlotKind{slot.Attr, slot.Attr},
+	Names: []string{"data-prefix", "data-f-click"},
+}
+
+var crestTplOpsPage24 = slot.Template{
+	Fingerprint: "c1bcd2bca6ddc07a",
+	Statics: []string{
+		"\n          <tr>\n            <td class=\"mono\"><!--f0-->",
+		"<!--/f0--></td>\n            <td><!--f1-->",
+		"<!--/f1--></td>\n            <td class=\"mono\"><!--f2-->",
+		"<!--/f2--></td>\n            <!--f3-->",
+		"<!--/f3-->\n          </tr>\n          ",
+	},
+	Kinds: []slot.SlotKind{slot.Text, slot.Text, slot.Text, slot.Block},
+	Names: []string{"", "", "", ""},
+}
+
+var crestTplOpsPage25 = slot.Template{
+	Fingerprint: "8d59dfd85868f6f2",
+	Statics: []string{
+		"\n    <div class=\"table-scroll\">\n      <table class=\"table\" data-exempt>\n        <caption class=\"sr-only\">Exempt addresses</caption>\n        <thead><tr><th scope=\"col\">Exempt address</th><th scope=\"col\">Note</th><th scope=\"col\">Added</th><!--f0-->",
+		"<!--/f0--></tr></thead>\n        <tbody>\n          <!--f1-->",
+		"<!--/f1-->\n        </tbody>\n      </table>\n    </div>\n    ",
+	},
+	Kinds: []slot.SlotKind{slot.Block, slot.List},
+	Names: []string{"", ""},
+}
+
+var crestTplOpsPage26 = slot.Template{
+	Fingerprint: "d09f46926500a484",
+	Statics: []string{
+		"\n    <!--f0-->",
+		"<!--/f0-->\n    ",
+	},
+	Kinds: []slot.SlotKind{slot.Component},
+	Names: []string{""},
+}
+
+var crestTplOpsPage27 = slot.Template{
+	Fingerprint: "0a80b1e642cf19cb",
+	Statics: []string{
+		"\n    <form class=\"card-body\" data-op=\"add-exempt\" novalidate data-fa=\"0:data-f-submit\"",
+		">\n      <div class=\"form-grid\">\n        <div class=\"field\"><label class=\"label\" for=\"ex-prefix\">Address or range</label><input class=\"mono\" id=\"ex-prefix\" name=\"prefix\" type=\"text\" placeholder=\"203.0.113.7, 2001:db8::1, or 198.51.100.0/24\" autocomplete=\"off\" spellcheck=\"false\"></div>\n        <div class=\"field\"><label class=\"label\" for=\"ex-note\">Note</label><input id=\"ex-note\" name=\"note\" type=\"text\" maxlength=\"200\" autocomplete=\"off\"></div>\n      </div>\n      <div class=\"page-actions\"><button class=\"btn\" type=\"submit\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-plus\"></use></svg>Exempt</button></div>\n    </form>\n    ",
+	},
+	Kinds: []slot.SlotKind{slot.Attr},
+	Names: []string{"data-f-submit"},
+}
+
+var crestTplOpsPage28 = slot.Template{
+	Fingerprint: "1bbfaf49ac1c6857",
+	Statics: []string{
+		"\n    <div class=\"card-body\">\n      <p class=\"help\">Connections from these addresses skip the per-connection, per-address, and server-wide toggle limits, may send up to 1024 toggles in one message, and get a larger send buffer. Freeze still stops their writes. Limits apply per IPv4 address or IPv6 /64.</p>\n      <!--f0-->",
+		"<!--/f0-->\n      <!--f1-->",
+		"<!--/f1-->\n    </div>\n    <!--f2-->",
+		"<!--/f2-->\n    <!--f3-->",
+		"<!--/f3-->\n  ",
+	},
+	Kinds: []slot.SlotKind{slot.Block, slot.Block, slot.Block, slot.Block},
+	Names: []string{"", "", "", ""},
+}
+
+var crestTplOpsPage29 = slot.Template{
+	Fingerprint: "ab6cf3e704689bee",
+	Statics: []string{
+		"<th scope=\"col\"><span class=\"sr-only\">Actions</span></th>",
+	},
+	Kinds: []slot.SlotKind{},
+	Names: []string{},
+}
+
+var crestTplOpsPage30 = slot.Template{
+	Fingerprint: "507ced569b86d54b",
 	Statics: []string{
 		"<td><button class=\"btn btn-sm\" type=\"button\" data-op=\"kick\" data-fa=\"0:data-prefix 1:data-f-click\"",
 		"",
 		">Kick</button> <button class=\"btn btn-sm\" type=\"button\" data-op=\"ban\" data-fa=\"2:data-prefix 3:data-f-click\"",
 		"",
-		">Ban 1 h</button></td>",
+		">Ban 1 h</button> <button class=\"btn btn-sm\" type=\"button\" data-op=\"exempt\" data-fa=\"4:data-prefix 5:data-f-click\"",
+		"",
+		">Exempt</button></td>",
 	},
-	Kinds: []slot.SlotKind{slot.Attr, slot.Attr, slot.Attr, slot.Attr},
-	Names: []string{"data-prefix", "data-f-click", "data-prefix", "data-f-click"},
+	Kinds: []slot.SlotKind{slot.Attr, slot.Attr, slot.Attr, slot.Attr, slot.Attr, slot.Attr},
+	Names: []string{"data-prefix", "data-f-click", "data-prefix", "data-f-click", "data-prefix", "data-f-click"},
 }
 
-var crestTplOpsPage14 = slot.Template{
-	Fingerprint: "8068dd890bacf08c",
+var crestTplOpsPage31 = slot.Template{
+	Fingerprint: "6872667dd76462a0",
 	Statics: []string{
 		"\n          <tr>\n            <td class=\"mono\"><!--f0-->",
 		"<!--/f0--></td>\n            <td class=\"num mono\"><!--f1-->",
@@ -171,7 +365,7 @@ var crestTplOpsPage14 = slot.Template{
 	Names: []string{"", "", ""},
 }
 
-var crestTplOpsPage15 = slot.Template{
+var crestTplOpsPage32 = slot.Template{
 	Fingerprint: "2ad03160ba590ed5",
 	Statics: []string{
 		"<!--f0-->",
@@ -181,7 +375,7 @@ var crestTplOpsPage15 = slot.Template{
 	Names: []string{""},
 }
 
-var crestTplOpsPage16 = slot.Template{
+var crestTplOpsPage33 = slot.Template{
 	Fingerprint: "ab6cf3e704689bee",
 	Statics: []string{
 		"<th scope=\"col\"><span class=\"sr-only\">Actions</span></th>",
@@ -190,7 +384,7 @@ var crestTplOpsPage16 = slot.Template{
 	Names: []string{},
 }
 
-var crestTplOpsPage17 = slot.Template{
+var crestTplOpsPage34 = slot.Template{
 	Fingerprint: "86cecbfcdc1d1961",
 	Statics: []string{
 		"<td><button class=\"btn btn-sm\" type=\"button\" data-op=\"unban\" data-fa=\"0:data-prefix 1:data-f-click\"",
@@ -201,7 +395,7 @@ var crestTplOpsPage17 = slot.Template{
 	Names: []string{"data-prefix", "data-f-click"},
 }
 
-var crestTplOpsPage18 = slot.Template{
+var crestTplOpsPage35 = slot.Template{
 	Fingerprint: "ef2a3d9a693282f3",
 	Statics: []string{
 		"\n          <tr>\n            <td class=\"mono\"><!--f0-->",
@@ -213,7 +407,7 @@ var crestTplOpsPage18 = slot.Template{
 	Names: []string{"", "", ""},
 }
 
-var crestTplOpsPage19 = slot.Template{
+var crestTplOpsPage36 = slot.Template{
 	Fingerprint: "c49a7a54326ccb4b",
 	Statics: []string{
 		"\n  <div class=\"card table-card\">\n    <div class=\"table-scroll\">\n      <table class=\"table\">\n        <caption class=\"sr-only\">Banned addresses</caption>\n        <thead><tr><th scope=\"col\">Banned address</th><th scope=\"col\">Until</th><!--f0-->",
@@ -224,25 +418,27 @@ var crestTplOpsPage19 = slot.Template{
 	Names: []string{"", ""},
 }
 
-var crestTplOpsPage20 = slot.Template{
-	Fingerprint: "3b40505a5b6fba20",
+var crestTplOpsPage37 = slot.Template{
+	Fingerprint: "87fa92be75eed2b8",
 	Statics: []string{
 		"\n  <div class=\"widget-grid\">\n    <!--f0-->",
 		"<!--/f0-->\n    <!--f1-->",
 		"<!--/f1-->\n  </div>\n  <!--f2-->",
 		"<!--/f2-->\n  <!--f3-->",
-		"<!--/f3-->\n  <div class=\"card table-card\">\n    <div class=\"table-scroll\">\n      <table class=\"table\">\n        <caption class=\"sr-only\">Client addresses with the most open connections</caption>\n        <thead><tr><th scope=\"col\">Address</th><th class=\"num\" scope=\"col\">Connections</th><!--f4-->",
-		"<!--/f4--></tr></thead>\n        <tbody>\n          <!--f5-->",
-		"<!--/f5-->\n        </tbody>\n      </table>\n    </div>\n    <!--f6-->",
-		"<!--/f6-->\n  </div>\n  <!--f7-->",
-		"<!--/f7-->\n  ",
+		"<!--/f3-->\n  <!--f4-->",
+		"<!--/f4-->\n  <!--f5-->",
+		"<!--/f5-->\n  <div class=\"card table-card\">\n    <div class=\"table-scroll\">\n      <table class=\"table\">\n        <caption class=\"sr-only\">Client addresses with the most open connections</caption>\n        <thead><tr><th scope=\"col\">Address</th><th class=\"num\" scope=\"col\">Connections</th><!--f6-->",
+		"<!--/f6--></tr></thead>\n        <tbody>\n          <!--f7-->",
+		"<!--/f7-->\n        </tbody>\n      </table>\n    </div>\n    <!--f8-->",
+		"<!--/f8-->\n  </div>\n  <!--f9-->",
+		"<!--/f9-->\n  ",
 	},
-	Kinds: []slot.SlotKind{slot.List, slot.Component, slot.Block, slot.Block, slot.Block, slot.List, slot.Block, slot.Block},
-	Names: []string{"", "", "", "", "", "", "", ""},
+	Kinds: []slot.SlotKind{slot.List, slot.Component, slot.Block, slot.Block, slot.Component, slot.Component, slot.Block, slot.List, slot.Block, slot.Block},
+	Names: []string{"", "", "", "", "", "", "", "", "", ""},
 }
 
-var crestTplOpsPage21 = slot.Template{
-	Fingerprint: "29eabaf22c14d6ac",
+var crestTplOpsPage38 = slot.Template{
+	Fingerprint: "44225f4c31b72e42",
 	Statics: []string{
 		"<section class=\"page grid-ops\">\n  <header class=\"page-head\">\n    <div class=\"page-heading\">\n      <h1>Grid</h1>\n      <p class=\"lead\">The live grid: its numbers, maintenance, and the busiest client addresses.</p>\n    </div>\n    <div class=\"page-actions\">\n      <button class=\"btn\" type=\"button\" data-op=\"refresh\" data-fa=\"0:data-f-click\"",
 		"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-loader\"></use></svg>Refresh</button>\n    </div>\n  </header>\n  <!--f1-->",
@@ -309,6 +505,108 @@ func (v *OpsPage) Render(ctx context.Context, crestW io.Writer) error {
 			})
 			crestCW.Raw("\n  ")
 		}
+		crestCW.Raw("\n  ")
+		crestCW.Component(ctx, &ui.Card{Title: "Toggle limits", Children: crest.ComponentFunc(func(ctx context.Context, crestW io.Writer) error {
+			crestCW := crest.NewWriter(crestW)
+			crestCW.Raw("\n    <div class=\"card-body\">\n      <p class=\"help\">Changes apply to every open and new connection at once and survive restarts. A rate of 0 is no limit at that level; a burst of 0 is one second's rate. Exempt addresses skip every limit.</p>\n      <p>")
+			if v.Overridden {
+				crestCW.Component(ctx, &ui.Badge{Text: "Changed from the defaults", Tone: "warning"})
+			} else {
+				crestCW.Component(ctx, &ui.Badge{Text: "Configured defaults", Tone: "success"})
+			}
+			crestCW.Raw(" ")
+			if v.Unlimited {
+				crestCW.Component(ctx, &ui.Badge{Text: "No toggle limit in force", Tone: "danger"})
+			}
+			crestCW.Raw("</p>\n    </div>\n    <div class=\"table-scroll\">\n      <table class=\"table\" data-limits>\n        <caption class=\"sr-only\">Toggle limits in force and their defaults</caption>\n        <thead><tr><th scope=\"col\">Level</th><th scope=\"col\">In force</th><th scope=\"col\">Default</th></tr></thead>\n        <tbody>\n          ")
+			for _, l := range v.Limits {
+				_ = l
+				crestCW.Raw("\n          <tr><td>")
+				crestCW.Text(l.Level)
+				crestCW.Raw("</td><td class=\"mono\" data-limit-current>")
+				crestCW.Text(l.Current)
+				crestCW.Raw("</td><td class=\"mono\">")
+				crestCW.Text(l.Defaults)
+				crestCW.Raw("</td></tr>\n          ")
+			}
+			crestCW.Raw("\n        </tbody>\n      </table>\n    </div>\n    ")
+			if v.Manage {
+				crestCW.Raw("\n    <form class=\"card-body\" data-op=\"save-limits\" novalidate>\n      <div class=\"form-grid\">\n        <div class=\"field\"><label class=\"label\" for=\"lim-conn-rate\">Per connection, toggles a second</label><input id=\"lim-conn-rate\" name=\"conn_rate\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\"")
+				crestCW.Attr("value", v.Form.ConnRate)
+				crestCW.Raw("></div>\n        <div class=\"field\"><label class=\"label\" for=\"lim-conn-burst\">Per connection, burst</label><input id=\"lim-conn-burst\" name=\"conn_burst\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\"")
+				crestCW.Attr("value", v.Form.ConnBurst)
+				crestCW.Raw("></div>\n        <div class=\"field\"><label class=\"label\" for=\"lim-ip-rate\">Per address, toggles a second</label><input id=\"lim-ip-rate\" name=\"ip_rate\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\"")
+				crestCW.Attr("value", v.Form.IPRate)
+				crestCW.Raw("></div>\n        <div class=\"field\"><label class=\"label\" for=\"lim-ip-burst\">Per address, burst</label><input id=\"lim-ip-burst\" name=\"ip_burst\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\"")
+				crestCW.Attr("value", v.Form.IPBurst)
+				crestCW.Raw("></div>\n        <div class=\"field\"><label class=\"label\" for=\"lim-global-rate\">Server-wide, toggles a second</label><input id=\"lim-global-rate\" name=\"global_rate\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\"")
+				crestCW.Attr("value", v.Form.GlobalRate)
+				crestCW.Raw("></div>\n        <div class=\"field\"><label class=\"label\" for=\"lim-global-burst\">Server-wide, burst</label><input id=\"lim-global-burst\" name=\"global_burst\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\"")
+				crestCW.Attr("value", v.Form.GlobalBurst)
+				crestCW.Raw("></div>\n        <div class=\"field\"><span class=\"label\">Server-wide limit</span><input type=\"hidden\" name=\"global_on\" value=\"false\"><label class=\"check-row\" for=\"lim-global-on\"><input id=\"lim-global-on\" type=\"checkbox\" name=\"global_on\" value=\"true\"")
+				crestCW.Attr("checked", v.GlobalOn)
+				crestCW.Raw("><span>Enforce the server-wide limit</span></label></div>\n      </div>\n      <div class=\"page-actions\">\n        <button class=\"btn btn-primary\" type=\"submit\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-check\"></use></svg>Save limits</button>\n        <button class=\"btn\" type=\"button\" data-op=\"reset-limits\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-loader\"></use></svg>Reset to defaults</button>\n      </div>\n    </form>\n    ")
+			}
+			crestCW.Raw("\n  ")
+			return crestCW.Err()
+		}),
+		})
+		crestCW.Raw("\n  ")
+		crestCW.Component(ctx, &ui.Card{Title: "God mode: exempt addresses", Children: crest.ComponentFunc(func(ctx context.Context, crestW io.Writer) error {
+			crestCW := crest.NewWriter(crestW)
+			crestCW.Raw("\n    <div class=\"card-body\">\n      <p class=\"help\">Connections from these addresses skip the per-connection, per-address, and server-wide toggle limits, may send up to 1024 toggles in one message, and get a larger send buffer. Freeze still stops their writes. Limits apply per IPv4 address or IPv6 /64.</p>\n      ")
+			if v.MyPrefix != "" {
+				crestCW.Raw("<p>Your address: <span class=\"mono\" data-my-prefix>")
+				crestCW.TextString(v.MyPrefix)
+				crestCW.Raw("</span> ")
+				if v.MyExempt {
+					crestCW.Component(ctx, &ui.Badge{Text: "Exempt", Tone: "success"})
+				} else {
+					crestCW.Component(ctx, &ui.Badge{Text: "Limited", Tone: "neutral"})
+				}
+				crestCW.Raw("</p>")
+			}
+			crestCW.Raw("\n      ")
+			if v.Manage && v.MyPrefix != "" && !v.MyExempt {
+				crestCW.Raw("<div class=\"page-actions\"><button class=\"btn btn-primary\" type=\"button\" data-op=\"exempt-me\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-zap\"></use></svg>Exempt my address</button></div>")
+			}
+			crestCW.Raw("\n    </div>\n    ")
+			if len(v.Exempt) > 0 {
+				crestCW.Raw("\n    <div class=\"table-scroll\">\n      <table class=\"table\" data-exempt>\n        <caption class=\"sr-only\">Exempt addresses</caption>\n        <thead><tr><th scope=\"col\">Exempt address</th><th scope=\"col\">Note</th><th scope=\"col\">Added</th>")
+				if v.Manage {
+					crestCW.Raw("<th scope=\"col\"><span class=\"sr-only\">Actions</span></th>")
+				}
+				crestCW.Raw("</tr></thead>\n        <tbody>\n          ")
+				for _, e := range v.Exempt {
+					_ = e
+					crestCW.Raw("\n          <tr>\n            <td class=\"mono\">")
+					crestCW.Text(e.Prefix)
+					crestCW.Raw("</td>\n            <td>")
+					crestCW.Text(e.Note)
+					crestCW.Raw("</td>\n            <td class=\"mono\">")
+					crestCW.Text(e.Added)
+					crestCW.Raw("</td>\n            ")
+					if v.Manage {
+						crestCW.Raw("<td><button class=\"btn btn-sm\" type=\"button\" data-op=\"unexempt\"")
+						crestCW.Attr("data-prefix", e.Prefix)
+						crestCW.Raw(">Remove</button></td>")
+					}
+					crestCW.Raw("\n          </tr>\n          ")
+				}
+				crestCW.Raw("\n        </tbody>\n      </table>\n    </div>\n    ")
+			} else {
+				crestCW.Raw("\n    ")
+				crestCW.Component(ctx, &ui.EmptyState{Icon: "users", Text: "No address is exempt."})
+				crestCW.Raw("\n    ")
+			}
+			crestCW.Raw("\n    ")
+			if v.Manage {
+				crestCW.Raw("\n    <form class=\"card-body\" data-op=\"add-exempt\" novalidate>\n      <div class=\"form-grid\">\n        <div class=\"field\"><label class=\"label\" for=\"ex-prefix\">Address or range</label><input class=\"mono\" id=\"ex-prefix\" name=\"prefix\" type=\"text\" placeholder=\"203.0.113.7, 2001:db8::1, or 198.51.100.0/24\" autocomplete=\"off\" spellcheck=\"false\"></div>\n        <div class=\"field\"><label class=\"label\" for=\"ex-note\">Note</label><input id=\"ex-note\" name=\"note\" type=\"text\" maxlength=\"200\" autocomplete=\"off\"></div>\n      </div>\n      <div class=\"page-actions\"><button class=\"btn\" type=\"submit\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-plus\"></use></svg>Exempt</button></div>\n    </form>\n    ")
+			}
+			crestCW.Raw("\n  ")
+			return crestCW.Err()
+		}),
+		})
 		crestCW.Raw("\n  <div class=\"card table-card\">\n    <div class=\"table-scroll\">\n      <table class=\"table\">\n        <caption class=\"sr-only\">Client addresses with the most open connections</caption>\n        <thead><tr><th scope=\"col\">Address</th><th class=\"num\" scope=\"col\">Connections</th>")
 		if v.Manage {
 			crestCW.Raw("<th scope=\"col\"><span class=\"sr-only\">Actions</span></th>")
@@ -326,7 +624,9 @@ func (v *OpsPage) Render(ctx context.Context, crestW io.Writer) error {
 				crestCW.Attr("data-prefix", c.Prefix)
 				crestCW.Raw(">Kick</button> <button class=\"btn btn-sm\" type=\"button\" data-op=\"ban\"")
 				crestCW.Attr("data-prefix", c.Prefix)
-				crestCW.Raw(">Ban 1 h</button></td>")
+				crestCW.Raw(">Ban 1 h</button> <button class=\"btn btn-sm\" type=\"button\" data-op=\"exempt\"")
+				crestCW.Attr("data-prefix", c.Prefix)
+				crestCW.Raw(">Exempt</button></td>")
 			}
 			crestCW.Raw("\n          </tr>\n          ")
 		}
@@ -378,7 +678,7 @@ func (v *OpsPage) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 	if crestTrack.Dirty() {
 		crestD0[0] = crest.AttrValue(crestP0 + "h0")
 	}
-	if crestTrack.Dirty("Bans", "Clients", "Failed", "Frozen", "Manage", "Open", "Result", "Stats", "m") {
+	if crestTrack.Dirty("Bans", "Clients", "Exempt", "Failed", "Form", "Frozen", "GlobalOn", "Limits", "Manage", "MyExempt", "MyPrefix", "Open", "Overridden", "Result", "Stats", "Unlimited", "m") {
 		crestD0[1] = nil
 		if !v.Open {
 			crestD1 := map[int]any{}
@@ -592,15 +892,429 @@ func (v *OpsPage) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 				}
 				crestD1[3] = &slot.Rendered{Template: crestTplOpsPage11, Dynamic: crestD2}
 			}
-			crestD1[4] = nil
-			if v.Manage {
-				crestD1[4] = &slot.Rendered{Template: crestTplOpsPage12}
+			{
+				crestC := slot.RenderComponent(crestTrack, crestP1+"4.", &ui.Card{Title: "Toggle limits", Children: slot.Fragment{Plain: func(ctx context.Context, crestW io.Writer) error {
+					crestCW := crest.NewWriter(crestW)
+					crestCW.Raw("\n    <div class=\"card-body\">\n      <p class=\"help\">Changes apply to every open and new connection at once and survive restarts. A rate of 0 is no limit at that level; a burst of 0 is one second's rate. Exempt addresses skip every limit.</p>\n      <p>")
+					if v.Overridden {
+						crestCW.Component(ctx, &ui.Badge{Text: "Changed from the defaults", Tone: "warning"})
+					} else {
+						crestCW.Component(ctx, &ui.Badge{Text: "Configured defaults", Tone: "success"})
+					}
+					crestCW.Raw(" ")
+					if v.Unlimited {
+						crestCW.Component(ctx, &ui.Badge{Text: "No toggle limit in force", Tone: "danger"})
+					}
+					crestCW.Raw("</p>\n    </div>\n    <div class=\"table-scroll\">\n      <table class=\"table\" data-limits>\n        <caption class=\"sr-only\">Toggle limits in force and their defaults</caption>\n        <thead><tr><th scope=\"col\">Level</th><th scope=\"col\">In force</th><th scope=\"col\">Default</th></tr></thead>\n        <tbody>\n          ")
+					for _, l := range v.Limits {
+						_ = l
+						crestCW.Raw("\n          <tr><td>")
+						crestCW.Text(l.Level)
+						crestCW.Raw("</td><td class=\"mono\" data-limit-current>")
+						crestCW.Text(l.Current)
+						crestCW.Raw("</td><td class=\"mono\">")
+						crestCW.Text(l.Defaults)
+						crestCW.Raw("</td></tr>\n          ")
+					}
+					crestCW.Raw("\n        </tbody>\n      </table>\n    </div>\n    ")
+					if v.Manage {
+						crestCW.Raw("\n    <form class=\"card-body\" data-op=\"save-limits\" novalidate>\n      <div class=\"form-grid\">\n        <div class=\"field\"><label class=\"label\" for=\"lim-conn-rate\">Per connection, toggles a second</label><input id=\"lim-conn-rate\" name=\"conn_rate\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\"")
+						crestCW.Attr("value", v.Form.ConnRate)
+						crestCW.Raw("></div>\n        <div class=\"field\"><label class=\"label\" for=\"lim-conn-burst\">Per connection, burst</label><input id=\"lim-conn-burst\" name=\"conn_burst\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\"")
+						crestCW.Attr("value", v.Form.ConnBurst)
+						crestCW.Raw("></div>\n        <div class=\"field\"><label class=\"label\" for=\"lim-ip-rate\">Per address, toggles a second</label><input id=\"lim-ip-rate\" name=\"ip_rate\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\"")
+						crestCW.Attr("value", v.Form.IPRate)
+						crestCW.Raw("></div>\n        <div class=\"field\"><label class=\"label\" for=\"lim-ip-burst\">Per address, burst</label><input id=\"lim-ip-burst\" name=\"ip_burst\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\"")
+						crestCW.Attr("value", v.Form.IPBurst)
+						crestCW.Raw("></div>\n        <div class=\"field\"><label class=\"label\" for=\"lim-global-rate\">Server-wide, toggles a second</label><input id=\"lim-global-rate\" name=\"global_rate\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\"")
+						crestCW.Attr("value", v.Form.GlobalRate)
+						crestCW.Raw("></div>\n        <div class=\"field\"><label class=\"label\" for=\"lim-global-burst\">Server-wide, burst</label><input id=\"lim-global-burst\" name=\"global_burst\" type=\"number\" min=\"0\" max=\"1000000\" inputmode=\"numeric\"")
+						crestCW.Attr("value", v.Form.GlobalBurst)
+						crestCW.Raw("></div>\n        <div class=\"field\"><span class=\"label\">Server-wide limit</span><input type=\"hidden\" name=\"global_on\" value=\"false\"><label class=\"check-row\" for=\"lim-global-on\"><input id=\"lim-global-on\" type=\"checkbox\" name=\"global_on\" value=\"true\"")
+						crestCW.Attr("checked", v.GlobalOn)
+						crestCW.Raw("><span>Enforce the server-wide limit</span></label></div>\n      </div>\n      <div class=\"page-actions\">\n        <button class=\"btn btn-primary\" type=\"submit\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-check\"></use></svg>Save limits</button>\n        <button class=\"btn\" type=\"button\" data-op=\"reset-limits\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-loader\"></use></svg>Reset to defaults</button>\n      </div>\n    </form>\n    ")
+					}
+					crestCW.Raw("\n  ")
+					return crestCW.Err()
+				},
+					Live: func(crestTrack *slot.Track) slot.Rendered {
+						ctx := crestTrack.Context()
+						_ = ctx
+						crestH := map[string]slot.Handler{}
+						crestD2 := map[int]any{}
+						crestP2 := crestTrack.Prefix()
+						_ = crestP2
+						crestD2[0] = nil
+						if v.Overridden {
+							crestD3 := map[int]any{}
+							crestP3 := crestP2 + "0."
+							_ = crestP3
+							{
+								crestC := slot.RenderComponent(crestTrack, crestP3+"0.", &ui.Badge{Text: "Changed from the defaults", Tone: "warning"})
+								if crestC != nil {
+									for k, v := range crestC.Handlers {
+										crestH[k] = v
+									}
+									crestC.Handlers = nil
+								}
+								crestD3[0] = crestC
+							}
+							crestD2[0] = &slot.Rendered{Template: crestTplOpsPage12, Dynamic: crestD3}
+						} else {
+							crestD3 := map[int]any{}
+							crestP3 := crestP2 + "0."
+							_ = crestP3
+							{
+								crestC := slot.RenderComponent(crestTrack, crestP3+"0.", &ui.Badge{Text: "Configured defaults", Tone: "success"})
+								if crestC != nil {
+									for k, v := range crestC.Handlers {
+										crestH[k] = v
+									}
+									crestC.Handlers = nil
+								}
+								crestD3[0] = crestC
+							}
+							crestD2[0] = &slot.Rendered{Template: crestTplOpsPage13, Dynamic: crestD3}
+						}
+						crestD2[1] = nil
+						if v.Unlimited {
+							crestD3 := map[int]any{}
+							crestP3 := crestP2 + "1."
+							_ = crestP3
+							{
+								crestC := slot.RenderComponent(crestTrack, crestP3+"0.", &ui.Badge{Text: "No toggle limit in force", Tone: "danger"})
+								if crestC != nil {
+									for k, v := range crestC.Handlers {
+										crestH[k] = v
+									}
+									crestC.Handlers = nil
+								}
+								crestD3[0] = crestC
+							}
+							crestD2[1] = &slot.Rendered{Template: crestTplOpsPage14, Dynamic: crestD3}
+						}
+						{
+							crestL3 := &slot.Keyed{Template: crestTplOpsPage15}
+							for _, l := range v.Limits {
+								crestK3 := crest.Stringify(l.Level)
+								crestP3 := crestP2 + "2.k" + crestK3 + "."
+								_ = crestP3
+								crestD3 := map[int]any{}
+								crestD3[0] = crest.Stringify(l.Level)
+								crestD3[1] = crest.Stringify(l.Current)
+								crestD3[2] = crest.Stringify(l.Defaults)
+								crestL3.Items = append(crestL3.Items, slot.Item{Key: crestK3, Dynamic: crestD3})
+							}
+							crestD2[2] = crestL3
+						}
+						crestD2[3] = nil
+						if v.Manage {
+							crestD3 := map[int]any{}
+							crestP3 := crestP2 + "3."
+							_ = crestP3
+							{
+								crestH[crestP3+"h0"] = func(ctx context.Context) error {
+									crestIn := &LimitsInput{}
+									crestF := slot.Form(ctx)
+									if v := crestF.Get("conn_rate"); v != "" {
+										n, err := strconv.ParseInt(v, 10, 64)
+										if err != nil {
+											return &slot.FieldError{Field: "conn_rate", Msg: "must be an integer"}
+										}
+										crestIn.ConnRate = int(n)
+									}
+									if v := crestF.Get("conn_burst"); v != "" {
+										n, err := strconv.ParseInt(v, 10, 64)
+										if err != nil {
+											return &slot.FieldError{Field: "conn_burst", Msg: "must be an integer"}
+										}
+										crestIn.ConnBurst = int(n)
+									}
+									if v := crestF.Get("ip_rate"); v != "" {
+										n, err := strconv.ParseInt(v, 10, 64)
+										if err != nil {
+											return &slot.FieldError{Field: "ip_rate", Msg: "must be an integer"}
+										}
+										crestIn.IPRate = int(n)
+									}
+									if v := crestF.Get("ip_burst"); v != "" {
+										n, err := strconv.ParseInt(v, 10, 64)
+										if err != nil {
+											return &slot.FieldError{Field: "ip_burst", Msg: "must be an integer"}
+										}
+										crestIn.IPBurst = int(n)
+									}
+									if v := crestF.Get("global_rate"); v != "" {
+										n, err := strconv.ParseInt(v, 10, 64)
+										if err != nil {
+											return &slot.FieldError{Field: "global_rate", Msg: "must be an integer"}
+										}
+										crestIn.GlobalRate = int(n)
+									}
+									if v := crestF.Get("global_burst"); v != "" {
+										n, err := strconv.ParseInt(v, 10, 64)
+										if err != nil {
+											return &slot.FieldError{Field: "global_burst", Msg: "must be an integer"}
+										}
+										crestIn.GlobalBurst = int(n)
+									}
+									if v := crestF.Get("global_on"); v != "" && v != "false" && v != "off" && v != "0" {
+										crestIn.GlobalOn = true
+									}
+									if err := slot.Authorize(ctx, crestIn); err != nil {
+										return err
+									}
+									return v.SaveLimits(ctx, crestIn)
+								}
+							}
+							crestD3[0] = crest.AttrValue(crestP3 + "h0")
+							crestD3[1] = crest.AttrValue(v.Form.ConnRate)
+							crestD3[2] = crest.AttrValue(v.Form.ConnBurst)
+							crestD3[3] = crest.AttrValue(v.Form.IPRate)
+							crestD3[4] = crest.AttrValue(v.Form.IPBurst)
+							crestD3[5] = crest.AttrValue(v.Form.GlobalRate)
+							crestD3[6] = crest.AttrValue(v.Form.GlobalBurst)
+							crestD3[7] = crest.AttrValue(v.GlobalOn)
+							{
+								crestA4 := &GridOp{Name: "reset_limits", m: v.m}
+								crestH[crestP3+"h1"] = func(ctx context.Context) error {
+									if err := slot.Authorize(ctx, crestA4); err != nil {
+										return err
+									}
+									return v.Run(ctx, crestA4)
+								}
+							}
+							crestD3[8] = crest.AttrValue(crestP3 + "h1")
+							crestD2[3] = &slot.Rendered{Template: crestTplOpsPage16, Dynamic: crestD3}
+						}
+						return slot.Rendered{Template: crestTplOpsPage17, Dynamic: crestD2, Handlers: crestH}
+					}},
+				})
+				if crestC != nil {
+					for k, v := range crestC.Handlers {
+						crestH[k] = v
+					}
+					crestC.Handlers = nil
+				}
+				crestD1[4] = crestC
 			}
 			{
-				crestL2 := &slot.Keyed{Template: crestTplOpsPage14}
+				crestC := slot.RenderComponent(crestTrack, crestP1+"5.", &ui.Card{Title: "God mode: exempt addresses", Children: slot.Fragment{Plain: func(ctx context.Context, crestW io.Writer) error {
+					crestCW := crest.NewWriter(crestW)
+					crestCW.Raw("\n    <div class=\"card-body\">\n      <p class=\"help\">Connections from these addresses skip the per-connection, per-address, and server-wide toggle limits, may send up to 1024 toggles in one message, and get a larger send buffer. Freeze still stops their writes. Limits apply per IPv4 address or IPv6 /64.</p>\n      ")
+					if v.MyPrefix != "" {
+						crestCW.Raw("<p>Your address: <span class=\"mono\" data-my-prefix>")
+						crestCW.TextString(v.MyPrefix)
+						crestCW.Raw("</span> ")
+						if v.MyExempt {
+							crestCW.Component(ctx, &ui.Badge{Text: "Exempt", Tone: "success"})
+						} else {
+							crestCW.Component(ctx, &ui.Badge{Text: "Limited", Tone: "neutral"})
+						}
+						crestCW.Raw("</p>")
+					}
+					crestCW.Raw("\n      ")
+					if v.Manage && v.MyPrefix != "" && !v.MyExempt {
+						crestCW.Raw("<div class=\"page-actions\"><button class=\"btn btn-primary\" type=\"button\" data-op=\"exempt-me\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-zap\"></use></svg>Exempt my address</button></div>")
+					}
+					crestCW.Raw("\n    </div>\n    ")
+					if len(v.Exempt) > 0 {
+						crestCW.Raw("\n    <div class=\"table-scroll\">\n      <table class=\"table\" data-exempt>\n        <caption class=\"sr-only\">Exempt addresses</caption>\n        <thead><tr><th scope=\"col\">Exempt address</th><th scope=\"col\">Note</th><th scope=\"col\">Added</th>")
+						if v.Manage {
+							crestCW.Raw("<th scope=\"col\"><span class=\"sr-only\">Actions</span></th>")
+						}
+						crestCW.Raw("</tr></thead>\n        <tbody>\n          ")
+						for _, e := range v.Exempt {
+							_ = e
+							crestCW.Raw("\n          <tr>\n            <td class=\"mono\">")
+							crestCW.Text(e.Prefix)
+							crestCW.Raw("</td>\n            <td>")
+							crestCW.Text(e.Note)
+							crestCW.Raw("</td>\n            <td class=\"mono\">")
+							crestCW.Text(e.Added)
+							crestCW.Raw("</td>\n            ")
+							if v.Manage {
+								crestCW.Raw("<td><button class=\"btn btn-sm\" type=\"button\" data-op=\"unexempt\"")
+								crestCW.Attr("data-prefix", e.Prefix)
+								crestCW.Raw(">Remove</button></td>")
+							}
+							crestCW.Raw("\n          </tr>\n          ")
+						}
+						crestCW.Raw("\n        </tbody>\n      </table>\n    </div>\n    ")
+					} else {
+						crestCW.Raw("\n    ")
+						crestCW.Component(ctx, &ui.EmptyState{Icon: "users", Text: "No address is exempt."})
+						crestCW.Raw("\n    ")
+					}
+					crestCW.Raw("\n    ")
+					if v.Manage {
+						crestCW.Raw("\n    <form class=\"card-body\" data-op=\"add-exempt\" novalidate>\n      <div class=\"form-grid\">\n        <div class=\"field\"><label class=\"label\" for=\"ex-prefix\">Address or range</label><input class=\"mono\" id=\"ex-prefix\" name=\"prefix\" type=\"text\" placeholder=\"203.0.113.7, 2001:db8::1, or 198.51.100.0/24\" autocomplete=\"off\" spellcheck=\"false\"></div>\n        <div class=\"field\"><label class=\"label\" for=\"ex-note\">Note</label><input id=\"ex-note\" name=\"note\" type=\"text\" maxlength=\"200\" autocomplete=\"off\"></div>\n      </div>\n      <div class=\"page-actions\"><button class=\"btn\" type=\"submit\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-plus\"></use></svg>Exempt</button></div>\n    </form>\n    ")
+					}
+					crestCW.Raw("\n  ")
+					return crestCW.Err()
+				},
+					Live: func(crestTrack *slot.Track) slot.Rendered {
+						ctx := crestTrack.Context()
+						_ = ctx
+						crestH := map[string]slot.Handler{}
+						crestD2 := map[int]any{}
+						crestP2 := crestTrack.Prefix()
+						_ = crestP2
+						crestD2[0] = nil
+						if v.MyPrefix != "" {
+							crestD3 := map[int]any{}
+							crestP3 := crestP2 + "0."
+							_ = crestP3
+							crestD3[0] = v.MyPrefix
+							crestD3[1] = nil
+							if v.MyExempt {
+								crestD4 := map[int]any{}
+								crestP4 := crestP3 + "1."
+								_ = crestP4
+								{
+									crestC := slot.RenderComponent(crestTrack, crestP4+"0.", &ui.Badge{Text: "Exempt", Tone: "success"})
+									if crestC != nil {
+										for k, v := range crestC.Handlers {
+											crestH[k] = v
+										}
+										crestC.Handlers = nil
+									}
+									crestD4[0] = crestC
+								}
+								crestD3[1] = &slot.Rendered{Template: crestTplOpsPage18, Dynamic: crestD4}
+							} else {
+								crestD4 := map[int]any{}
+								crestP4 := crestP3 + "1."
+								_ = crestP4
+								{
+									crestC := slot.RenderComponent(crestTrack, crestP4+"0.", &ui.Badge{Text: "Limited", Tone: "neutral"})
+									if crestC != nil {
+										for k, v := range crestC.Handlers {
+											crestH[k] = v
+										}
+										crestC.Handlers = nil
+									}
+									crestD4[0] = crestC
+								}
+								crestD3[1] = &slot.Rendered{Template: crestTplOpsPage19, Dynamic: crestD4}
+							}
+							crestD2[0] = &slot.Rendered{Template: crestTplOpsPage20, Dynamic: crestD3}
+						}
+						crestD2[1] = nil
+						if v.Manage && v.MyPrefix != "" && !v.MyExempt {
+							crestD3 := map[int]any{}
+							crestP3 := crestP2 + "1."
+							_ = crestP3
+							{
+								crestA5 := &GridOp{Name: "exempt_me", m: v.m}
+								crestH[crestP3+"h0"] = func(ctx context.Context) error {
+									if err := slot.Authorize(ctx, crestA5); err != nil {
+										return err
+									}
+									return v.Run(ctx, crestA5)
+								}
+							}
+							crestD3[0] = crest.AttrValue(crestP3 + "h0")
+							crestD2[1] = &slot.Rendered{Template: crestTplOpsPage21, Dynamic: crestD3}
+						}
+						crestD2[2] = nil
+						if len(v.Exempt) > 0 {
+							crestD3 := map[int]any{}
+							crestP3 := crestP2 + "2."
+							_ = crestP3
+							crestD3[0] = nil
+							if v.Manage {
+								crestD3[0] = &slot.Rendered{Template: crestTplOpsPage22}
+							}
+							{
+								crestL4 := &slot.Keyed{Template: crestTplOpsPage24}
+								for _, e := range v.Exempt {
+									crestK4 := crest.Stringify(e.Prefix)
+									crestP4 := crestP3 + "1.k" + crestK4 + "."
+									_ = crestP4
+									crestD4 := map[int]any{}
+									crestD4[0] = crest.Stringify(e.Prefix)
+									crestD4[1] = crest.Stringify(e.Note)
+									crestD4[2] = crest.Stringify(e.Added)
+									crestD4[3] = nil
+									if v.Manage {
+										crestD5 := map[int]any{}
+										crestP5 := crestP4 + "3."
+										_ = crestP5
+										{
+											crestA6 := &ClientOp{Prefix: e.Prefix, Act: "unexempt", m: v.m}
+											crestH[crestP5+"h0"] = func(ctx context.Context) error {
+												if err := slot.Authorize(ctx, crestA6); err != nil {
+													return err
+												}
+												return v.Client(ctx, crestA6)
+											}
+										}
+										crestD5[0] = crest.AttrValue(e.Prefix)
+										crestD5[1] = crest.AttrValue(crestP5 + "h0")
+										crestD4[3] = &slot.Rendered{Template: crestTplOpsPage23, Dynamic: crestD5}
+									}
+									crestL4.Items = append(crestL4.Items, slot.Item{Key: crestK4, Dynamic: crestD4})
+								}
+								crestD3[1] = crestL4
+							}
+							crestD2[2] = &slot.Rendered{Template: crestTplOpsPage25, Dynamic: crestD3}
+						} else {
+							crestD3 := map[int]any{}
+							crestP3 := crestP2 + "2."
+							_ = crestP3
+							{
+								crestC := slot.RenderComponent(crestTrack, crestP3+"0.", &ui.EmptyState{Icon: "users", Text: "No address is exempt."})
+								if crestC != nil {
+									for k, v := range crestC.Handlers {
+										crestH[k] = v
+									}
+									crestC.Handlers = nil
+								}
+								crestD3[0] = crestC
+							}
+							crestD2[2] = &slot.Rendered{Template: crestTplOpsPage26, Dynamic: crestD3}
+						}
+						crestD2[3] = nil
+						if v.Manage {
+							crestD3 := map[int]any{}
+							crestP3 := crestP2 + "3."
+							_ = crestP3
+							{
+								crestH[crestP3+"h0"] = func(ctx context.Context) error {
+									crestIn := &ExemptInput{}
+									crestF := slot.Form(ctx)
+									crestIn.Prefix = crestF.Get("prefix")
+									crestIn.Note = crestF.Get("note")
+									if err := slot.Authorize(ctx, crestIn); err != nil {
+										return err
+									}
+									return v.AddExempt(ctx, crestIn)
+								}
+							}
+							crestD3[0] = crest.AttrValue(crestP3 + "h0")
+							crestD2[3] = &slot.Rendered{Template: crestTplOpsPage27, Dynamic: crestD3}
+						}
+						return slot.Rendered{Template: crestTplOpsPage28, Dynamic: crestD2, Handlers: crestH}
+					}},
+				})
+				if crestC != nil {
+					for k, v := range crestC.Handlers {
+						crestH[k] = v
+					}
+					crestC.Handlers = nil
+				}
+				crestD1[5] = crestC
+			}
+			crestD1[6] = nil
+			if v.Manage {
+				crestD1[6] = &slot.Rendered{Template: crestTplOpsPage29}
+			}
+			{
+				crestL2 := &slot.Keyed{Template: crestTplOpsPage31}
 				for _, c := range v.Clients {
 					crestK2 := crest.Stringify(c.Prefix)
-					crestP2 := crestP1 + "5.k" + crestK2 + "."
+					crestP2 := crestP1 + "7.k" + crestK2 + "."
 					_ = crestP2
 					crestD2 := map[int]any{}
 					crestD2[0] = crest.Stringify(c.Prefix)
@@ -611,37 +1325,48 @@ func (v *OpsPage) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 						crestP3 := crestP2 + "2."
 						_ = crestP3
 						{
-							crestA4 := &ClientOp{Prefix: c.Prefix, Act: "kick", m: v.m}
+							crestA7 := &ClientOp{Prefix: c.Prefix, Act: "kick", m: v.m}
 							crestH[crestP3+"h0"] = func(ctx context.Context) error {
-								if err := slot.Authorize(ctx, crestA4); err != nil {
+								if err := slot.Authorize(ctx, crestA7); err != nil {
 									return err
 								}
-								return v.Client(ctx, crestA4)
+								return v.Client(ctx, crestA7)
 							}
 						}
 						crestD3[0] = crest.AttrValue(c.Prefix)
 						crestD3[1] = crest.AttrValue(crestP3 + "h0")
 						{
-							crestA5 := &ClientOp{Prefix: c.Prefix, Act: "ban", m: v.m}
+							crestA8 := &ClientOp{Prefix: c.Prefix, Act: "ban", m: v.m}
 							crestH[crestP3+"h1"] = func(ctx context.Context) error {
-								if err := slot.Authorize(ctx, crestA5); err != nil {
+								if err := slot.Authorize(ctx, crestA8); err != nil {
 									return err
 								}
-								return v.Client(ctx, crestA5)
+								return v.Client(ctx, crestA8)
 							}
 						}
 						crestD3[2] = crest.AttrValue(c.Prefix)
 						crestD3[3] = crest.AttrValue(crestP3 + "h1")
-						crestD2[2] = &slot.Rendered{Template: crestTplOpsPage13, Dynamic: crestD3}
+						{
+							crestA9 := &ClientOp{Prefix: c.Prefix, Act: "exempt", m: v.m}
+							crestH[crestP3+"h2"] = func(ctx context.Context) error {
+								if err := slot.Authorize(ctx, crestA9); err != nil {
+									return err
+								}
+								return v.Client(ctx, crestA9)
+							}
+						}
+						crestD3[4] = crest.AttrValue(c.Prefix)
+						crestD3[5] = crest.AttrValue(crestP3 + "h2")
+						crestD2[2] = &slot.Rendered{Template: crestTplOpsPage30, Dynamic: crestD3}
 					}
 					crestL2.Items = append(crestL2.Items, slot.Item{Key: crestK2, Dynamic: crestD2})
 				}
-				crestD1[5] = crestL2
+				crestD1[7] = crestL2
 			}
-			crestD1[6] = nil
+			crestD1[8] = nil
 			if len(v.Clients) == 0 {
 				crestD2 := map[int]any{}
-				crestP2 := crestP1 + "6."
+				crestP2 := crestP1 + "8."
 				_ = crestP2
 				{
 					crestC := slot.RenderComponent(crestTrack, crestP2+"0.", &ui.EmptyState{Icon: "users", Text: "No one is connected."})
@@ -653,19 +1378,19 @@ func (v *OpsPage) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 					}
 					crestD2[0] = crestC
 				}
-				crestD1[6] = &slot.Rendered{Template: crestTplOpsPage15, Dynamic: crestD2}
+				crestD1[8] = &slot.Rendered{Template: crestTplOpsPage32, Dynamic: crestD2}
 			}
-			crestD1[7] = nil
+			crestD1[9] = nil
 			if len(v.Bans) > 0 {
 				crestD2 := map[int]any{}
-				crestP2 := crestP1 + "7."
+				crestP2 := crestP1 + "9."
 				_ = crestP2
 				crestD2[0] = nil
 				if v.Manage {
-					crestD2[0] = &slot.Rendered{Template: crestTplOpsPage16}
+					crestD2[0] = &slot.Rendered{Template: crestTplOpsPage33}
 				}
 				{
-					crestL3 := &slot.Keyed{Template: crestTplOpsPage18}
+					crestL3 := &slot.Keyed{Template: crestTplOpsPage35}
 					for _, b := range v.Bans {
 						crestK3 := crest.Stringify(b.Prefix)
 						crestP3 := crestP2 + "1.k" + crestK3 + "."
@@ -679,26 +1404,26 @@ func (v *OpsPage) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 							crestP4 := crestP3 + "2."
 							_ = crestP4
 							{
-								crestA6 := &ClientOp{Prefix: b.Prefix, Act: "unban", m: v.m}
+								crestA10 := &ClientOp{Prefix: b.Prefix, Act: "unban", m: v.m}
 								crestH[crestP4+"h0"] = func(ctx context.Context) error {
-									if err := slot.Authorize(ctx, crestA6); err != nil {
+									if err := slot.Authorize(ctx, crestA10); err != nil {
 										return err
 									}
-									return v.Client(ctx, crestA6)
+									return v.Client(ctx, crestA10)
 								}
 							}
 							crestD4[0] = crest.AttrValue(b.Prefix)
 							crestD4[1] = crest.AttrValue(crestP4 + "h0")
-							crestD3[2] = &slot.Rendered{Template: crestTplOpsPage17, Dynamic: crestD4}
+							crestD3[2] = &slot.Rendered{Template: crestTplOpsPage34, Dynamic: crestD4}
 						}
 						crestL3.Items = append(crestL3.Items, slot.Item{Key: crestK3, Dynamic: crestD3})
 					}
 					crestD2[1] = crestL3
 				}
-				crestD1[7] = &slot.Rendered{Template: crestTplOpsPage19, Dynamic: crestD2}
+				crestD1[9] = &slot.Rendered{Template: crestTplOpsPage36, Dynamic: crestD2}
 			}
-			crestD0[1] = &slot.Rendered{Template: crestTplOpsPage20, Dynamic: crestD1}
+			crestD0[1] = &slot.Rendered{Template: crestTplOpsPage37, Dynamic: crestD1}
 		}
 	}
-	return slot.Rendered{Template: crestTplOpsPage21, Dynamic: crestD0, Signals: nil, Handlers: crestH}
+	return slot.Rendered{Template: crestTplOpsPage38, Dynamic: crestD0, Signals: nil, Handlers: crestH}
 }

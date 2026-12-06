@@ -61,6 +61,10 @@ func New(cfg config.Config, opts ...fletch.Option) (*fletch.App, error) {
 	if err != nil {
 		return nil, fmt.Errorf("pulse: %w", err)
 	}
+	settings, err := grid.NewSQLSettings(ctx, db.Database)
+	if err != nil {
+		return nil, err
+	}
 	gridMod := grid.New(grid.Options{
 		Path:              gc.Path,
 		SyncInterval:      gc.SyncInterval.Duration(),
@@ -70,18 +74,20 @@ func New(cfg config.Config, opts ...fletch.Option) (*fletch.App, error) {
 		TicketTTL:         gc.TicketTTL.Duration(),
 		UpgradesPerMinute: gc.UpgradesPerMinute,
 		BaseURL:           cfg.App.URL,
+		Settings:          settings,
 		Hub: hub.Config{
-			TickHz:           gc.TickHz,
-			MaxConns:         gc.MaxConns,
-			SoftConns:        gc.SoftConns,
-			Governor:         true,
-			MaxConnsPerIP:    gc.MaxConnsPerIP,
-			ToggleRate:       gc.ToggleRate,
-			ToggleBurst:      gc.ToggleBurst,
-			IPToggleRate:     gc.IPToggleRate,
-			IPToggleBurst:    gc.IPToggleBurst,
-			GlobalToggleRate: gc.GlobalToggleRate,
-			OriginPatterns:   gc.Origins,
+			TickHz:            gc.TickHz,
+			MaxConns:          gc.MaxConns,
+			SoftConns:         gc.SoftConns,
+			Governor:          true,
+			MaxConnsPerIP:     gc.MaxConnsPerIP,
+			ToggleRate:        gc.ToggleRate,
+			ToggleBurst:       gc.ToggleBurst,
+			IPToggleRate:      gc.IPToggleRate,
+			IPToggleBurst:     gc.IPToggleBurst,
+			GlobalToggleRate:  gc.GlobalToggleRate,
+			GlobalToggleBurst: gc.GlobalToggleBurst,
+			OriginPatterns:    gc.Origins,
 		},
 	})
 	base := []fletch.Option{

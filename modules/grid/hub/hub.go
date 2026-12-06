@@ -45,13 +45,17 @@ type Config struct {
 	// MaxConnsPerIP is the most connections per IPv4 address or IPv6 /64;
 	// more get 429. Default 8.
 	MaxConnsPerIP int
+	// The toggle limits below are the defaults: SetLimits changes them
+	// while the hub runs and ResetLimits restores them.
+	//
 	// ToggleRate and ToggleBurst limit each connection. Default 10/s, 20.
 	ToggleRate, ToggleBurst int
 	// IPToggleRate and IPToggleBurst limit each address prefix. Default
 	// 20/s, 40.
 	IPToggleRate, IPToggleBurst int
-	// GlobalToggleRate limits the whole server, per second. Default 20000.
-	GlobalToggleRate int
+	// GlobalToggleRate and GlobalToggleBurst limit the whole server.
+	// Default 20000/s, with a burst of one second's rate.
+	GlobalToggleRate, GlobalToggleBurst int
 	// ViewportRate limits VIEWPORT and RESYNC frames per connection, per
 	// second. Default 20.
 	ViewportRate int
@@ -106,6 +110,7 @@ func (c Config) withDefaults() Config {
 	def(&c.IPToggleRate, 20)
 	def(&c.IPToggleBurst, 40)
 	def(&c.GlobalToggleRate, 20000)
+	def(&c.GlobalToggleBurst, c.GlobalToggleRate)
 	def(&c.ViewportRate, 20)
 	def(&c.MaxTilesMain, 192)
 	def(&c.MaxTilesMini, 16)
@@ -152,6 +157,10 @@ type Hub struct {
 	bans  map[netip.Prefix]time.Time
 	gov   *governor
 
+	defaults Limits
+	policyMu sync.Mutex
+	policy   atomic.Pointer[policy]
+
 	globalToggles bucket
 	toggles       atomic.Uint64
 	egress        atomic.Uint64
@@ -183,7 +192,17 @@ func New(g *engine.Grid, cfg Config) *Hub {
 	if cfg.Governor {
 		h.gov = newGovernor(cfg.TickHz, cfg.SoftConns)
 	}
-	h.globalToggles.init(cfg.GlobalToggleRate, cfg.GlobalToggleRate)
+	def := Limits{
+		ConnRate: cfg.ToggleRate, ConnBurst: cfg.ToggleBurst,
+		IPRate: cfg.IPToggleRate, IPBurst: cfg.IPToggleBurst,
+		GlobalRate: cfg.GlobalToggleRate, GlobalBurst: cfg.GlobalToggleBurst,
+	}
+	for _, v := range []*int{&def.ConnRate, &def.ConnBurst, &def.IPRate, &def.IPBurst, &def.GlobalRate, &def.GlobalBurst} {
+		*v = min(*v, MaxLimit)
+	}
+	h.defaults = def
+	h.policy.Store(&policy{limits: def})
+	h.globalToggles.fill(def.GlobalBurst)
 	h.SetTickHz(cfg.TickHz)
 	for i := range h.shards {
 		h.shards[i] = newShard(h, i)
@@ -274,7 +293,7 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer h.nconns.Add(-1)
-	ip, ok := h.ips.acquire(prefix, h.cfg.MaxConnsPerIP, h.cfg.IPToggleRate, h.cfg.IPToggleBurst)
+	ip, ok := h.ips.acquire(prefix, h.cfg.MaxConnsPerIP, h.Limits().IPBurst)
 	if !ok {
 		w.Header().Set("Retry-After", "10")
 		http.Error(w, "too many connections from your address", http.StatusTooManyRequests)
@@ -293,7 +312,6 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_ = ws.Close(websocket.StatusPolicyViolation, "subprotocol "+proto.Subprotocol+" required")
 		return
 	}
-	ws.SetReadLimit(proto.MaxClientMessage)
 	h.connWG.Add(1)
 	defer h.connWG.Done()
 	h.serve(newConn(h, ws, ip, h.nextID.Add(1)))
@@ -306,9 +324,13 @@ func (h *Hub) serve(c *Conn) {
 		h.peak.Store(n)
 	}
 	h.connMu.Unlock()
+	rate, burst := c.pol.limits.Hello()
+	if c.exempt.Load() {
+		rate, burst = 0, 0
+	}
 	c.push(proto.AppendHello(nil, proto.Hello{
 		TickHz: uint8(h.tickHz()), StatsHz: 1, ConnID: c.id,
-		ToggleRate: uint16(h.cfg.ToggleRate), ToggleBurst: uint16(h.cfg.ToggleBurst),
+		ToggleRate: rate, ToggleBurst: burst,
 		MaxTilesMain: uint16(h.cfg.MaxTilesMain), MaxTilesMini: uint16(h.cfg.MaxTilesMini),
 		ServerUnixMs: uint64(time.Now().UnixMilli()), BuildID: h.cfg.BuildID,
 	}), noKey, kindControl)

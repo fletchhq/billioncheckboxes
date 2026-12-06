@@ -71,14 +71,20 @@ const (
 // AppendClient of the result gives back msg. It does not allocate when dst
 // has room for MaxClientFrames frames.
 func DecodeClient(msg []byte, dst []ClientFrame) ([]ClientFrame, error) {
+	return DecodeClientLimit(msg, dst, MaxClientMessage, MaxClientFrames)
+}
+
+// DecodeClientLimit is DecodeClient with other message limits, for a
+// connection the server exempts from the usual ones.
+func DecodeClientLimit(msg []byte, dst []ClientFrame, maxBytes, maxFrames int) ([]ClientFrame, error) {
 	switch {
 	case len(msg) == 0:
 		return dst, ErrEmpty
-	case len(msg) > MaxClientMessage:
+	case len(msg) > maxBytes:
 		return dst, ErrTooLarge
 	}
 	for n := 0; len(msg) > 0; n++ {
-		if n == MaxClientFrames {
+		if n == maxFrames {
 			return dst, ErrTooManyFrames
 		}
 		if len(msg) < HeaderLen {

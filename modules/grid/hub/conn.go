@@ -44,6 +44,9 @@ type Conn struct {
 	ws   *websocket.Conn
 	ip   *ipState
 	mini atomic.Bool
+	// exempt is true while the connection's address is on the exempt
+	// list: no toggle limit, larger messages, a larger mailbox.
+	exempt atomic.Bool
 
 	mu          sync.Mutex
 	queue       []outFrame
@@ -64,6 +67,8 @@ type Conn struct {
 	finishing  atomic.Bool
 
 	// reader-owned
+	pol            *policy
+	acks           []byte
 	frames         []proto.ClientFrame
 	slots          [2][]uint32
 	subs           map[uint32]uint8
@@ -82,7 +87,9 @@ func newConn(h *Hub, ws *websocket.Conn, ip *ipState, id uint32) *Conn {
 		frames:     make([]proto.ClientFrame, 0, proto.MaxClientFrames),
 		subs:       map[uint32]uint8{},
 	}
-	c.toggles.init(h.cfg.ToggleRate, h.cfg.ToggleBurst)
+	c.syncPolicy()
+	c.toggles.fill(c.pol.limits.ConnBurst)
+	c.setReadLimit(c.exempt.Load())
 	c.viewports.init(h.cfg.ViewportRate, h.cfg.ViewportRate)
 	c.strikes.init(1, 10)
 	return c
@@ -102,7 +109,7 @@ func (c *Conn) push(b []byte, key uint32, kind frameKind) {
 			c.mu.Unlock()
 			return
 		}
-		if c.queued+len(b) > c.h.cfg.SendBudget {
+		if c.queued+len(b) > c.sendBudget() {
 			evict := c.dropLocked(key)
 			c.mu.Unlock()
 			if evict {
@@ -136,7 +143,35 @@ func (c *Conn) dropLocked(key uint32) bool {
 	c.lagging, c.lagSince = true, now
 	c.lagStarts = slices.DeleteFunc(c.lagStarts, func(t time.Time) bool { return now.Sub(t) > time.Minute })
 	c.lagStarts = append(c.lagStarts, now)
-	return len(c.lagStarts) > c.h.cfg.MaxLagEpisodes
+	return len(c.lagStarts) > c.h.cfg.MaxLagEpisodes && !c.exempt.Load()
+}
+
+func (c *Conn) sendBudget() int {
+	if c.exempt.Load() {
+		return max(c.h.cfg.SendBudget, exemptSendBudget)
+	}
+	return c.h.cfg.SendBudget
+}
+
+// syncPolicy picks up a change to the limits or the exempt list. The
+// reader calls it before each message it handles.
+func (c *Conn) syncPolicy() {
+	if p := c.h.policy.Load(); p != c.pol {
+		c.pol = p
+		ex := p.exempts(c.ip.prefix)
+		if c.exempt.Swap(ex) != ex {
+			c.setReadLimit(ex)
+		}
+	}
+}
+
+// setReadLimit sizes the largest message the connection may send. It is
+// safe to call from any goroutine.
+func (c *Conn) setReadLimit(exempt bool) {
+	if c.ws != nil {
+		n, _ := clientLimits(exempt)
+		c.ws.SetReadLimit(int64(n))
+	}
 }
 
 func (c *Conn) wake() {
@@ -311,17 +346,21 @@ func (c *Conn) readLoop(ctx context.Context) {
 			c.finish(websocket.StatusUnsupportedData, "binary frames only", nil, true, time.Second)
 			return
 		}
-		frames, err := proto.DecodeClient(msg, c.frames[:0])
+		c.syncPolicy()
+		maxBytes, maxFrames := clientLimits(c.exempt.Load())
+		frames, err := proto.DecodeClientLimit(msg, c.frames[:0], maxBytes, maxFrames)
 		if err != nil {
 			c.finish(websocket.StatusPolicyViolation, err.Error(), nil, true, time.Second)
 			return
 		}
+		c.frames = frames[:0]
 		for _, f := range frames {
 			if err := c.handle(f); err != nil {
 				c.finish(websocket.StatusPolicyViolation, err.Error(), nil, true, time.Second)
 				return
 			}
 		}
+		c.flushAcks()
 	}
 }
 
@@ -355,11 +394,27 @@ func (c *Conn) handle(f proto.ClientFrame) error {
 	return nil
 }
 
+// limited spends a token from each limit that applies and reports whether
+// one of them had none.
+func (c *Conn) limited(nowMs uint32) bool {
+	if c.exempt.Load() {
+		return false
+	}
+	l := &c.pol.limits
+	global := l.GlobalRate
+	if l.GlobalOff {
+		global = 0
+	}
+	return !c.toggles.takeLimit(nowMs, l.ConnRate, l.ConnBurst) ||
+		!c.ip.toggles.takeLimit(nowMs, l.IPRate, l.IPBurst) ||
+		!c.h.globalToggles.takeLimit(nowMs, global, l.GlobalBurst)
+}
+
 func (c *Conn) toggle(t proto.Toggle, now time.Time, nowMs uint32) {
 	g := c.h.grid
 	ack := proto.Ack{CSeq: t.CSeq}
 	switch {
-	case !c.toggles.take(nowMs) || !c.ip.toggles.take(nowMs) || !c.h.globalToggles.take(nowMs):
+	case c.limited(nowMs):
 		ack.Status, ack.Cur = proto.AckRateLimited, g.Get(t.X, t.Y)
 		c.rateNotice(now)
 	default:
@@ -376,7 +431,15 @@ func (c *Conn) toggle(t proto.Toggle, now time.Time, nowMs uint32) {
 			c.h.toggles.Add(1)
 		}
 	}
-	c.push(proto.AppendAck(nil, ack), noKey, kindControl)
+	c.acks = proto.AppendAck(c.acks, ack)
+}
+
+// flushAcks queues the ACKs of one client message as one frame batch.
+func (c *Conn) flushAcks() {
+	if len(c.acks) > 0 {
+		c.push(c.acks, noKey, kindControl)
+		c.acks = nil
+	}
 }
 
 func (c *Conn) rateNotice(now time.Time) {

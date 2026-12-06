@@ -72,7 +72,7 @@ int e;int s=entry(c,e);vec3 col;
 if(P>=3.)col=boxes(c,f,P,s,e);
 else if(P>=.75)col=cluster(c,f,P,s,e);
 else{vec3 base=any(notEqual(c>>12,cn>>12))?uC[3]:uC[0];col=s<0?uC[1]:mix(base,uC[8],shade(val(s,e,c)));}
-o=vec4(fx(col,lc-vec2(uO),P),1);}`;
+o=vec4(fx(col,lc,P),1);}`;
 
 const COLORS = ["canvas", "mat", "rule", "grid", "box", "edge", "edgeHover", "boxHover", "ink", "mark", "press", "amber", "frame"];
 const PT = 64;

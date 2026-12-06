@@ -399,10 +399,12 @@ function toggle(x, y) {
   if (cur < 0) return hud.toast("This part of the grid is still loading");
   if (!net.open) return hud.toast(net.state === "polling" ? "The server is busy, so the grid is read-only for a moment" : "Offline: reconnecting before you can check boxes");
   const now = performance.now();
-  if (hello) tokens = Math.min(hello.toggleBurst, tokens + ((now - tokensAt) / 1000) * hello.toggleRate);
+  // HELLO's toggleRate 0 means the server sets no limit on this connection.
+  const paced = !hello || hello.toggleRate > 0;
+  if (paced && hello) tokens = Math.min(hello.toggleBurst, tokens + ((now - tokensAt) / 1000) * hello.toggleRate);
   tokensAt = now;
-  if (tokens < 1) return hud.toast("Too fast: give it a second");
-  tokens--;
+  if (paced && tokens < 1) return hud.toast("Too fast: give it a second");
+  if (paced) tokens--;
   const v = cur ^ 1, p = { x, y, v, t: now };
   cseq = (cseq + 1) & 0xffff;
   pending.set(cseq, p);

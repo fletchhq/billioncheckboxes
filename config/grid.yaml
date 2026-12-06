@@ -18,3 +18,4 @@ toggle_burst: 20
 ip_toggle_rate: 20
 ip_toggle_burst: 40
 global_toggle_rate: 20000
+global_toggle_burst: 20000

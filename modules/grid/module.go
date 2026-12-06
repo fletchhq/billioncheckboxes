@@ -46,6 +46,9 @@ type Options struct {
 	// UpgradesPerMinute limits /ws and /ws-ticket per client address.
 	// Default 30.
 	UpgradesPerMinute int
+	// Settings keeps the operator's toggle limits and exempt list across
+	// restarts. Nil keeps them in memory only.
+	Settings SettingsStore
 	// BaseURL is the public origin, such as https://obc.wtz.nz, for the
 	// page's canonical and Open Graph URLs.
 	BaseURL string
@@ -63,6 +66,9 @@ type Module struct {
 	auditor   *engine.Auditor
 	stopAudit context.CancelFunc
 	auditDone chan struct{}
+
+	setMu    sync.Mutex
+	settings Settings
 }
 
 // New returns the module.
@@ -147,6 +153,7 @@ func (m *Module) open(ctx context.Context) error {
 		"rebuilt", info.Rebuilt, "rebuild_ms", info.RebuildTime.Milliseconds(),
 		"open_ms", info.OpenTime.Milliseconds(), "checked", s.Grid().Count())
 	h := hub.New(s.Grid(), m.opts.Hub)
+	m.loadSettings(ctx, h)
 	h.Start()
 	m.mu.Lock()
 	defer m.mu.Unlock()

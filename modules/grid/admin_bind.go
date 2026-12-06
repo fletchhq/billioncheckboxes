@@ -5,6 +5,7 @@ package grid
 
 import (
 	"github.com/fletchhq/fletch/router"
+	"strconv"
 )
 
 func (in *GridOp) Bind(c *router.Ctx) error {
@@ -19,6 +20,117 @@ func (in *ClientOp) Bind(c *router.Ctx) error {
 	errs := c.Binding()
 	if err := c.DecodeJSON(in); err != nil && errs.Fail(err) {
 		return errs.Err()
+	}
+	return errs.Err()
+}
+
+func (in *LimitsInput) Bind(c *router.Ctx) error {
+	errs := c.Binding()
+	if err := c.ParseForm(); err != nil {
+		if errs.Fail(&router.BindError{Msg: "invalid form body: " + err.Error()}) {
+			return errs.Err()
+		}
+	} else {
+		if v, ok := c.FormValue("conn_rate"); ok {
+			if v != "" {
+				x, err := strconv.ParseInt(v, 10, 64)
+				if err != nil {
+					if errs.Fail(&router.BindError{Field: "conn_rate", Msg: "must be an integer"}) {
+						return errs.Err()
+					}
+				} else {
+					in.ConnRate = int(x)
+				}
+			}
+		}
+		if v, ok := c.FormValue("conn_burst"); ok {
+			if v != "" {
+				x, err := strconv.ParseInt(v, 10, 64)
+				if err != nil {
+					if errs.Fail(&router.BindError{Field: "conn_burst", Msg: "must be an integer"}) {
+						return errs.Err()
+					}
+				} else {
+					in.ConnBurst = int(x)
+				}
+			}
+		}
+		if v, ok := c.FormValue("ip_rate"); ok {
+			if v != "" {
+				x, err := strconv.ParseInt(v, 10, 64)
+				if err != nil {
+					if errs.Fail(&router.BindError{Field: "ip_rate", Msg: "must be an integer"}) {
+						return errs.Err()
+					}
+				} else {
+					in.IPRate = int(x)
+				}
+			}
+		}
+		if v, ok := c.FormValue("ip_burst"); ok {
+			if v != "" {
+				x, err := strconv.ParseInt(v, 10, 64)
+				if err != nil {
+					if errs.Fail(&router.BindError{Field: "ip_burst", Msg: "must be an integer"}) {
+						return errs.Err()
+					}
+				} else {
+					in.IPBurst = int(x)
+				}
+			}
+		}
+		if v, ok := c.FormValue("global_rate"); ok {
+			if v != "" {
+				x, err := strconv.ParseInt(v, 10, 64)
+				if err != nil {
+					if errs.Fail(&router.BindError{Field: "global_rate", Msg: "must be an integer"}) {
+						return errs.Err()
+					}
+				} else {
+					in.GlobalRate = int(x)
+				}
+			}
+		}
+		if v, ok := c.FormValue("global_burst"); ok {
+			if v != "" {
+				x, err := strconv.ParseInt(v, 10, 64)
+				if err != nil {
+					if errs.Fail(&router.BindError{Field: "global_burst", Msg: "must be an integer"}) {
+						return errs.Err()
+					}
+				} else {
+					in.GlobalBurst = int(x)
+				}
+			}
+		}
+		if vs := c.FormAll("global_on"); len(vs) > 0 {
+			v := vs[len(vs)-1]
+			x, err := router.ParseBool(v)
+			if err != nil {
+				if errs.Fail(&router.BindError{Field: "global_on", Msg: "must be true or false"}) {
+					return errs.Err()
+				}
+			} else {
+				in.GlobalOn = x
+			}
+		}
+	}
+	return errs.Err()
+}
+
+func (in *ExemptInput) Bind(c *router.Ctx) error {
+	errs := c.Binding()
+	if err := c.ParseForm(); err != nil {
+		if errs.Fail(&router.BindError{Msg: "invalid form body: " + err.Error()}) {
+			return errs.Err()
+		}
+	} else {
+		if v, ok := c.FormValue("prefix"); ok {
+			in.Prefix = v
+		}
+		if v, ok := c.FormValue("note"); ok {
+			in.Note = v
+		}
 	}
 	return errs.Err()
 }

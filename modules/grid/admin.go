@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/netip"
+	"strings"
 	"time"
 
 	"github.com/fletchhq/fletch/audit"
@@ -27,7 +29,8 @@ const (
 const banFor = time.Hour
 
 // AdminPlugin is the grid's part of the Sight console: live dashboard
-// numbers and the Grid page, with checkpoint, audit, freeze, kick, and ban.
+// numbers and the Grid page, with checkpoint, audit, freeze, kick, ban,
+// the toggle limits, and the exempt list.
 func (m *Module) AdminPlugin() sight.Plugin { return adminPlugin{m} }
 
 type adminPlugin struct{ m *Module }
@@ -87,6 +90,34 @@ func (in *ClientOp) Authorize(ctx context.Context) error {
 	return requireManage(ctx, "grid.client."+in.Act, "grid/client/"+in.Prefix)
 }
 
+// LimitsInput is the Toggle limits form. A rate of 0 is no limit at that
+// level; a burst of 0 is one second's rate.
+type LimitsInput struct {
+	ConnRate    int  `form:"conn_rate"`
+	ConnBurst   int  `form:"conn_burst"`
+	IPRate      int  `form:"ip_rate"`
+	IPBurst     int  `form:"ip_burst"`
+	GlobalRate  int  `form:"global_rate"`
+	GlobalBurst int  `form:"global_burst"`
+	GlobalOn    bool `form:"global_on"`
+}
+
+// Authorize needs PermManage; a refusal is audited.
+func (in *LimitsInput) Authorize(ctx context.Context) error {
+	return requireManage(ctx, "grid.limits.set", "grid/limits")
+}
+
+// ExemptInput is the God mode form: an address or range to exempt.
+type ExemptInput struct {
+	Prefix string `form:"prefix"`
+	Note   string `form:"note"`
+}
+
+// Authorize needs PermManage; a refusal is audited.
+func (in *ExemptInput) Authorize(ctx context.Context) error {
+	return requireManage(ctx, "grid.client.exempt", "grid/client/"+in.Prefix)
+}
+
 func requireManage(ctx context.Context, action, resource string) error {
 	if err := sight.Require(ctx, PermManage); err != nil {
 		recordAudit(ctx, audit.Event{Action: action, Resource: resource, Outcome: audit.Denied,
@@ -106,6 +137,20 @@ func recordAudit(ctx context.Context, ev audit.Event) {
 type ClientRow struct {
 	Prefix string
 	Conns  string
+}
+
+// LimitRow is one level of the toggle limits, as the page shows it.
+type LimitRow struct {
+	Level    string
+	Current  string
+	Defaults string
+}
+
+// ExemptRow is one exempt address range.
+type ExemptRow struct {
+	Prefix string
+	Note   string
+	Added  string
 }
 
 // BanRow is one ban in force.
@@ -128,11 +173,26 @@ type OpsPage struct {
 	Failed  bool
 	Clients []ClientRow
 	Bans    []BanRow
+
+	// Toggle limits.
+	Limits     []LimitRow
+	Form       hub.Limits
+	GlobalOn   bool
+	Overridden bool
+	Unlimited  bool
+
+	// God mode.
+	Exempt   []ExemptRow
+	MyPrefix string
+	MyExempt bool
 }
 
 // Mount loads the page.
 func (v *OpsPage) Mount(c *live.Ctx) error {
 	v.Manage = sight.Require(c, PermManage) == nil
+	if p, ok := operatorPrefix(c); ok {
+		v.MyPrefix = p.String()
+	}
 	v.load()
 	return nil
 }
@@ -140,9 +200,19 @@ func (v *OpsPage) Mount(c *live.Ctx) error {
 func (v *OpsPage) load() {
 	s, h := v.m.current()
 	v.Open = h != nil
-	v.Stats, v.Clients, v.Bans = nil, nil, nil
+	v.Stats, v.Clients, v.Bans, v.Limits, v.Exempt = nil, nil, nil, nil, nil
 	if !v.Open {
 		return
+	}
+	if ls, err := v.m.Limits(); err == nil {
+		v.loadLimits(ls)
+	}
+	for _, e := range v.m.Exemptions() {
+		v.Exempt = append(v.Exempt, ExemptRow{Prefix: e.Prefix.String(), Note: e.Note, Added: e.Added.UTC().Format("Jan 2 15:04 MST")})
+	}
+	v.MyExempt = false
+	if p, err := netip.ParsePrefix(v.MyPrefix); err == nil {
+		v.MyExempt = h.IsExempt(p)
 	}
 	st := h.Stats()
 	v.Frozen = s.Grid().Frozen()
@@ -168,6 +238,78 @@ func (v *OpsPage) load() {
 	}
 }
 
+func (v *OpsPage) loadLimits(ls LimitsState) {
+	cur, def := ls.Current, ls.Defaults
+	v.Form, v.GlobalOn, v.Overridden = cur, !cur.GlobalOff, ls.Overridden
+	v.Unlimited = cur.ConnRate == 0 && cur.IPRate == 0 && (cur.GlobalOff || cur.GlobalRate == 0)
+	global := func(l hub.Limits) string {
+		if l.GlobalOff {
+			return "Off"
+		}
+		return rateText(l.GlobalRate, l.GlobalBurst)
+	}
+	v.Limits = []LimitRow{
+		{Level: "Per connection", Current: rateText(cur.ConnRate, cur.ConnBurst), Defaults: rateText(def.ConnRate, def.ConnBurst)},
+		{Level: "Per address (IPv4, IPv6 /64)", Current: rateText(cur.IPRate, cur.IPBurst), Defaults: rateText(def.IPRate, def.IPBurst)},
+		{Level: "Server-wide", Current: global(cur), Defaults: global(def)},
+	}
+}
+
+func rateText(rate, burst int) string {
+	if rate <= 0 {
+		return "Unlimited"
+	}
+	return sight.FormatCount(int64(rate)) + "/s, burst " + sight.FormatCount(int64(burst))
+}
+
+// operatorPrefix is the operator's own address prefix, read from the
+// request as /ws reads a viewer's, behind the same trusted proxies.
+func operatorPrefix(ctx context.Context) (netip.Prefix, bool) {
+	c, ok := ctx.(*live.Ctx)
+	if !ok || c.Request() == nil {
+		return netip.Prefix{}, false
+	}
+	return hub.ClientPrefix(c.Request())
+}
+
+// SaveLimits applies and saves the Toggle limits form.
+func (v *OpsPage) SaveLimits(ctx context.Context, in *LimitsInput) error {
+	l, err := v.m.SetLimits(ctx, hub.Limits{
+		ConnRate: in.ConnRate, ConnBurst: in.ConnBurst,
+		IPRate: in.IPRate, IPBurst: in.IPBurst,
+		GlobalRate: in.GlobalRate, GlobalBurst: in.GlobalBurst, GlobalOff: !in.GlobalOn,
+	})
+	var msg string
+	meta := map[string]any{}
+	if err == nil {
+		msg = "Toggle limits saved: they apply to every connection now."
+		meta = limitsMeta(l)
+	}
+	v.finish(ctx, "grid.limits.set", "grid/limits", meta, msg, err)
+	return nil
+}
+
+func limitsMeta(l hub.Limits) map[string]any {
+	return map[string]any{
+		"conn_rate": l.ConnRate, "conn_burst": l.ConnBurst, "ip_rate": l.IPRate, "ip_burst": l.IPBurst,
+		"global_rate": l.GlobalRate, "global_burst": l.GlobalBurst, "global_off": l.GlobalOff,
+	}
+}
+
+// AddExempt adds the God mode form's address or range to the exempt list.
+func (v *OpsPage) AddExempt(ctx context.Context, in *ExemptInput) error {
+	p, err := hub.ParseExempt(in.Prefix)
+	if err == nil {
+		err = v.m.AddExempt(ctx, p, strings.TrimSpace(in.Note))
+	}
+	msg := ""
+	if err == nil {
+		msg = "Exempted " + p.String() + " from every toggle limit."
+	}
+	v.finish(ctx, "grid.client.exempt", "grid/client/"+in.Prefix, map[string]any{"note": in.Note}, msg, err)
+	return nil
+}
+
 // Refresh reloads the page.
 func (v *OpsPage) Refresh(context.Context) error {
 	v.load()
@@ -189,6 +331,20 @@ func (v *OpsPage) Run(ctx context.Context, in *GridOp) error {
 		var r AuditResult
 		if r, err = v.m.AuditPyramid(); err == nil {
 			msg, meta["drifts"] = r.String(), r.Drifts
+		}
+	case "reset_limits":
+		var l hub.Limits
+		if l, err = v.m.ResetLimits(ctx); err == nil {
+			msg, meta = "Toggle limits reset to the configured defaults.", limitsMeta(l)
+		}
+	case "exempt_me":
+		p, ok := operatorPrefix(ctx)
+		if !ok {
+			err = errors.New("your address is unknown")
+			break
+		}
+		if err = v.m.AddExempt(ctx, p, "operator"); err == nil {
+			msg, meta["prefix"] = "Exempted your address "+p.String()+" from every toggle limit. Reload the grid page to drop the browser's own pacing.", p.String()
 		}
 	case "freeze", "unfreeze":
 		if err = v.m.SetFrozen(in.Name == "freeze"); err == nil {
@@ -221,6 +377,16 @@ func (v *OpsPage) Client(ctx context.Context, in *ClientOp) error {
 		case "unban":
 			h.Unban(p)
 			msg = "Lifted the ban on " + p.String() + "."
+		case "exempt":
+			if p, err = hub.ParseExempt(in.Prefix); err == nil {
+				if err = v.m.AddExempt(ctx, p, ""); err == nil {
+					msg = "Exempted " + p.String() + " from every toggle limit."
+				}
+			}
+		case "unexempt":
+			if err = v.m.RemoveExempt(ctx, p); err == nil {
+				msg = p.String() + " is under the toggle limits again."
+			}
 		default:
 			err = fmt.Errorf("unknown action %q", in.Act)
 		}

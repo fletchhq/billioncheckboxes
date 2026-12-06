@@ -81,7 +81,11 @@ answers 503 and the page falls back to polling `GET /v1/tile/{lod}/{tx}/{ty}` re
 
 - **Grid** (dashboard and page): boxes checked, viewers online, toggles a second, process RSS, Go
   heap, tick rate and p99; buttons for **Checkpoint**, **Audit pyramid**, **Freeze / Unfreeze**;
-  clients by address prefix with **Kick** and a one-hour **Ban**. Every action is audited.
+  clients by address prefix with **Kick**, a one-hour **Ban**, and **Exempt**; **Toggle limits**
+  (per connection, per address, server-wide, each with a burst; 0 is no limit) applied live and
+  kept in `grid_settings` in `storage/app.db`, with **Reset to defaults** back to
+  `config/grid.yaml`; **God mode: exempt addresses** (an IPv4 address or IPv6 /64 or wider, plus
+  **Exempt my address**). Every action is audited.
 - **Jobs** (`sight/quiversight`): Quiver on SQLite in `storage/app.db`. Scheduled jobs:
   `grid.snapshot` hourly, `grid.og` (share image) every 5 min and once at boot, `pulse.prune` every
   6 h (keeps 7 days).

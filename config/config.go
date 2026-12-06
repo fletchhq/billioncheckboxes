@@ -116,12 +116,15 @@ type GridConfig struct {
 	// the tick at 10 Hz or less.
 	SoftConns int `yaml:"soft_conns" env:"GRID_SOFT_CONNS" default:"8000"`
 	// Toggle limits per second, with bursts, per connection, per address,
-	// and server-wide.
-	ToggleRate       int `yaml:"toggle_rate" env:"GRID_TOGGLE_RATE" default:"10"`
-	ToggleBurst      int `yaml:"toggle_burst" env:"GRID_TOGGLE_BURST" default:"20"`
-	IPToggleRate     int `yaml:"ip_toggle_rate" env:"GRID_IP_TOGGLE_RATE" default:"20"`
-	IPToggleBurst    int `yaml:"ip_toggle_burst" env:"GRID_IP_TOGGLE_BURST" default:"40"`
-	GlobalToggleRate int `yaml:"global_toggle_rate" env:"GRID_GLOBAL_TOGGLE_RATE" default:"20000"`
+	// and server-wide. They are the defaults: the /admin Grid page changes
+	// them live and saves the change in the database, and its Reset to
+	// defaults goes back to these. A global burst of 0 is one second's rate.
+	ToggleRate        int `yaml:"toggle_rate" env:"GRID_TOGGLE_RATE" default:"10"`
+	ToggleBurst       int `yaml:"toggle_burst" env:"GRID_TOGGLE_BURST" default:"20"`
+	IPToggleRate      int `yaml:"ip_toggle_rate" env:"GRID_IP_TOGGLE_RATE" default:"20"`
+	IPToggleBurst     int `yaml:"ip_toggle_burst" env:"GRID_IP_TOGGLE_BURST" default:"40"`
+	GlobalToggleRate  int `yaml:"global_toggle_rate" env:"GRID_GLOBAL_TOGGLE_RATE" default:"20000"`
+	GlobalToggleBurst int `yaml:"global_toggle_burst" env:"GRID_GLOBAL_TOGGLE_BURST" default:"20000"`
 }
 
 // MailConfig is the mail section.

@@ -31,6 +31,76 @@
     </div>
   </ui.Card>
   {/if}
+  <ui.Card Title="Toggle limits">
+    <div class="card-body">
+      <p class="help">Changes apply to every open and new connection at once and survive restarts. A rate of 0 is no limit at that level; a burst of 0 is one second's rate. Exempt addresses skip every limit.</p>
+      <p>{if v.Overridden}<ui.Badge Text="Changed from the defaults" Tone="warning" />{else}<ui.Badge Text="Configured defaults" Tone="success" />{/if} {if v.Unlimited}<ui.Badge Text="No toggle limit in force" Tone="danger" />{/if}</p>
+    </div>
+    <div class="table-scroll">
+      <table class="table" data-limits>
+        <caption class="sr-only">Toggle limits in force and their defaults</caption>
+        <thead><tr><th scope="col">Level</th><th scope="col">In force</th><th scope="col">Default</th></tr></thead>
+        <tbody>
+          {for _, l := range v.Limits key l.Level}
+          <tr><td>{l.Level}</td><td class="mono" data-limit-current>{l.Current}</td><td class="mono">{l.Defaults}</td></tr>
+          {/for}
+        </tbody>
+      </table>
+    </div>
+    {if v.Manage}
+    <form class="card-body" data-op="save-limits" novalidate on:submit={v.SaveLimits}>
+      <div class="form-grid">
+        <div class="field"><label class="label" for="lim-conn-rate">Per connection, toggles a second</label><input id="lim-conn-rate" name="conn_rate" type="number" min="0" max="1000000" inputmode="numeric" value={v.Form.ConnRate}></div>
+        <div class="field"><label class="label" for="lim-conn-burst">Per connection, burst</label><input id="lim-conn-burst" name="conn_burst" type="number" min="0" max="1000000" inputmode="numeric" value={v.Form.ConnBurst}></div>
+        <div class="field"><label class="label" for="lim-ip-rate">Per address, toggles a second</label><input id="lim-ip-rate" name="ip_rate" type="number" min="0" max="1000000" inputmode="numeric" value={v.Form.IPRate}></div>
+        <div class="field"><label class="label" for="lim-ip-burst">Per address, burst</label><input id="lim-ip-burst" name="ip_burst" type="number" min="0" max="1000000" inputmode="numeric" value={v.Form.IPBurst}></div>
+        <div class="field"><label class="label" for="lim-global-rate">Server-wide, toggles a second</label><input id="lim-global-rate" name="global_rate" type="number" min="0" max="1000000" inputmode="numeric" value={v.Form.GlobalRate}></div>
+        <div class="field"><label class="label" for="lim-global-burst">Server-wide, burst</label><input id="lim-global-burst" name="global_burst" type="number" min="0" max="1000000" inputmode="numeric" value={v.Form.GlobalBurst}></div>
+        <div class="field"><span class="label">Server-wide limit</span><input type="hidden" name="global_on" value="false"><label class="check-row" for="lim-global-on"><input id="lim-global-on" type="checkbox" name="global_on" value="true" checked={v.GlobalOn}><span>Enforce the server-wide limit</span></label></div>
+      </div>
+      <div class="page-actions">
+        <button type="submit" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Save limits</button>
+        <button type="button" class="btn" data-op="reset-limits" on:click={v.Run(GridOp{Name: "reset_limits", m: v.m})}><svg class="icon" aria-hidden="true"><use href="#i-loader"></use></svg>Reset to defaults</button>
+      </div>
+    </form>
+    {/if}
+  </ui.Card>
+  <ui.Card Title="God mode: exempt addresses">
+    <div class="card-body">
+      <p class="help">Connections from these addresses skip the per-connection, per-address, and server-wide toggle limits, may send up to 1024 toggles in one message, and get a larger send buffer. Freeze still stops their writes. Limits apply per IPv4 address or IPv6 /64.</p>
+      {if v.MyPrefix != ""}<p>Your address: <span class="mono" data-my-prefix>{v.MyPrefix}</span> {if v.MyExempt}<ui.Badge Text="Exempt" Tone="success" />{else}<ui.Badge Text="Limited" Tone="neutral" />{/if}</p>{/if}
+      {if v.Manage && v.MyPrefix != "" && !v.MyExempt}<div class="page-actions"><button type="button" class="btn btn-primary" data-op="exempt-me" on:click={v.Run(GridOp{Name: "exempt_me", m: v.m})}><svg class="icon" aria-hidden="true"><use href="#i-zap"></use></svg>Exempt my address</button></div>{/if}
+    </div>
+    {if len(v.Exempt) > 0}
+    <div class="table-scroll">
+      <table class="table" data-exempt>
+        <caption class="sr-only">Exempt addresses</caption>
+        <thead><tr><th scope="col">Exempt address</th><th scope="col">Note</th><th scope="col">Added</th>{if v.Manage}<th scope="col"><span class="sr-only">Actions</span></th>{/if}</tr></thead>
+        <tbody>
+          {for _, e := range v.Exempt key e.Prefix}
+          <tr>
+            <td class="mono">{e.Prefix}</td>
+            <td>{e.Note}</td>
+            <td class="mono">{e.Added}</td>
+            {if v.Manage}<td><button type="button" class="btn btn-sm" data-op="unexempt" data-prefix={e.Prefix} on:click={v.Client(ClientOp{Prefix: e.Prefix, Act: "unexempt", m: v.m})}>Remove</button></td>{/if}
+          </tr>
+          {/for}
+        </tbody>
+      </table>
+    </div>
+    {else}
+    <ui.EmptyState Icon="users" Text="No address is exempt." />
+    {/if}
+    {if v.Manage}
+    <form class="card-body" data-op="add-exempt" novalidate on:submit={v.AddExempt}>
+      <div class="form-grid">
+        <div class="field"><label class="label" for="ex-prefix">Address or range</label><input id="ex-prefix" name="prefix" type="text" class="mono" placeholder="203.0.113.7, 2001:db8::1, or 198.51.100.0/24" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label class="label" for="ex-note">Note</label><input id="ex-note" name="note" type="text" maxlength="200" autocomplete="off"></div>
+      </div>
+      <div class="page-actions"><button type="submit" class="btn"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Exempt</button></div>
+    </form>
+    {/if}
+  </ui.Card>
   <div class="card table-card">
     <div class="table-scroll">
       <table class="table">
@@ -41,7 +111,7 @@
           <tr>
             <td class="mono">{c.Prefix}</td>
             <td class="num mono">{c.Conns}</td>
-            {if v.Manage}<td><button type="button" class="btn btn-sm" data-op="kick" data-prefix={c.Prefix} on:click={v.Client(ClientOp{Prefix: c.Prefix, Act: "kick", m: v.m})}>Kick</button> <button type="button" class="btn btn-sm" data-op="ban" data-prefix={c.Prefix} on:click={v.Client(ClientOp{Prefix: c.Prefix, Act: "ban", m: v.m})}>Ban 1 h</button></td>{/if}
+            {if v.Manage}<td><button type="button" class="btn btn-sm" data-op="kick" data-prefix={c.Prefix} on:click={v.Client(ClientOp{Prefix: c.Prefix, Act: "kick", m: v.m})}>Kick</button> <button type="button" class="btn btn-sm" data-op="ban" data-prefix={c.Prefix} on:click={v.Client(ClientOp{Prefix: c.Prefix, Act: "ban", m: v.m})}>Ban 1 h</button> <button type="button" class="btn btn-sm" data-op="exempt" data-prefix={c.Prefix} on:click={v.Client(ClientOp{Prefix: c.Prefix, Act: "exempt", m: v.m})}>Exempt</button></td>{/if}
           </tr>
           {/for}
         </tbody>

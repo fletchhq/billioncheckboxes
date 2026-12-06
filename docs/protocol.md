@@ -43,7 +43,7 @@ frame := op u8 | flags u8 | len u16 | body[len]
 
 `flags` bit 0 is URGENT: a hint the server sets on HELLO, ACK, PONG, and NOTICE. Clients ignore it on server frames and must send `flags = 0`; the other bits are reserved.
 
-Limits: a client message is at most **256 bytes** and **16 frames**; a server message is at most **256 KiB**. A client must skip server frames with an unknown op by their `len`; that is how later servers add frames compatibly.
+Limits: a client message is at most **256 bytes** and **16 frames** (**16 KiB** and **1024 frames** from an address the operator exempts); a server message is at most **256 KiB**. A client must skip server frames with an unknown op by their `len`; that is how later servers add frames compatibly.
 
 ## Client frames
 
@@ -78,7 +78,7 @@ A client with slot 1 set also gets SPARKS.
 | `0x87` | PONG (len 12) | `t u32, serverUnixMs u64` |
 | `0x88` | NOTICE | `code u16, retryAfterMs u32, msgLen u8, utf8[msgLen]` |
 
-HELLO is always the first frame. `seq` on TILE and DELTA is the server's tick number, for diagnostics and gap detection only.
+HELLO is always the first frame. `toggleRate` and `toggleBurst` are the tightest toggle limit that applies to the connection when it opens, capped at 65535; `0` means no toggle limit applies, as for an exempt address. `seq` on TILE and DELTA is the server's tick number, for diagnostics and gap detection only.
 
 **ACK status:** 0 APPLIED, 1 NOOP (the box already had that value), 2 RATE_LIMITED, 3 INVALID, 4 READ_ONLY (the server is shutting down or frozen). `cur` is the box's value now: authoritative, so a client reverts an optimistic toggle to it.
 
@@ -111,7 +111,7 @@ Entries carry **absolute values**, not flips, so applying one twice, or a stale 
 
 - **Rates:** changed LOD 0 tiles are sent every tick (`tickHz` in HELLO, 20 by default, lowered under load). Density tiles at LOD 1–5 update 10 times a second and LOD 6–9 twice a second. A toggle normally reaches every viewer of its tile within two ticks.
 - **Order:** frames for one connection arrive in the order the server produced them. A TILE for a new subscription is sent from the same state later DELTAs are computed against, so applying frames in order keeps a client exact.
-- **Backpressure:** each connection has a 256 KiB send budget. When it is full the server drops that connection's frames for the affected tiles and, once the client catches up, sends those tiles whole. A connection that lags for over 10 seconds, starts lagging more than 3 times a minute, or has a write stalled for 5 seconds gets NOTICE `SLOW` and is closed with **1013**.
+- **Backpressure:** each connection has a 256 KiB send budget (4 MiB from an exempt address, which is also never closed for how often it starts lagging). When it is full the server drops that connection's frames for the affected tiles and, once the client catches up, sends those tiles whole. A connection that lags for over 10 seconds, starts lagging more than 3 times a minute, or has a write stalled for 5 seconds gets NOTICE `SLOW` and is closed with **1013**.
 - **Restarts:** on shutdown the server sends NOTICE `RESTARTING` with a jittered `retryAfterMs` of 1–3 s and closes with **1001**. Reconnect with a new ticket, resend both VIEWPORTs, and fresh TILEs arrive.
 
 ## Limits
@@ -120,12 +120,14 @@ Entries carry **absolute values**, not flips, so applying one twice, or a stale 
 | --- | --- |
 | Toggles per connection | 10/s, burst 20 |
 | Toggles per address (IPv4 or IPv6 /64) | 20/s, burst 40 |
-| Toggles server-wide | 20,000/s |
+| Toggles server-wide | 20,000/s, burst 20,000 |
 | VIEWPORT and RESYNC per connection | 20/s |
 | Open connections per address / server-wide | 8 / 15,000 |
 | Upgrades and tickets per address | 30/min each |
 
 Over a toggle limit the toggle is not applied: ACK `RATE_LIMITED` with the current value, and at most one NOTICE `RATE` a second.
+
+The operator can change the three toggle limits at run time (0 turns a level off) and exempt address ranges from all three; both apply to open connections at once. HELLO is not resent, so an open connection keeps the numbers it was given. Exempt connections keep the VIEWPORT, connection, and upgrade limits, and a frozen grid still answers `READ_ONLY`.
 
 ## Close codes
 
@@ -134,10 +136,10 @@ Over a toggle limit the toggle is not applied: ACK `RATE_LIMITED` with the curre
 | 1001 | The server is restarting |
 | 1003 | A text message |
 | 1008 | A malformed message (see below), a missing subprotocol, or sustained VIEWPORT abuse |
-| 1009 | A message over 256 bytes |
+| 1009 | A message over 256 bytes (16 KiB from an exempt address) |
 | 1013 | Evicted as a slow consumer |
 
-A client message is malformed, and closes the connection with 1008, when it is empty, has more than 16 frames, ends inside a frame header or body, sets a flag, uses an unknown or server op, has a body of the wrong length for its op, or has a field out of range (a coordinate outside the world or the LOD's tile grid, a slot above 1, a LOD above 9, a value above 1, a nonzero pad byte). The close reason names the class, such as `obc: field out of range`.
+A client message is malformed, and closes the connection with 1008, when it is empty, has more than 16 frames (1024 from an exempt address), ends inside a frame header or body, sets a flag, uses an unknown or server op, has a body of the wrong length for its op, or has a field out of range (a coordinate outside the world or the LOD's tile grid, a slot above 1, a LOD above 9, a value above 1, a nonzero pad byte). The close reason names the class, such as `obc: field out of range`.
 
 ## Golden vectors
 
