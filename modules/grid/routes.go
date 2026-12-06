@@ -60,18 +60,34 @@ func pageSecurity() func(http.Handler) http.Handler {
 // Each route gets its own window. The app's router.TrustedProxies has
 // already put the real client address on the request.
 func (m *Module) edge(h http.Handler) http.Handler {
-	return ratelimit.New(m.opts.UpgradesPerMinute, time.Minute,
+	return m.unlessExempt(h, ratelimit.New(m.opts.UpgradesPerMinute, time.Minute,
 		ratelimit.WithStore(ratelimit.NewMemoryStore()),
-		ratelimit.WithKeyFunc(hub.ClientKey))(h)
+		ratelimit.WithKeyFunc(hub.ClientKey))(h))
 }
 
 // tilePolls limits GET /v1/tile per client address. A polling page asks
 // for at most 48 tiles every three seconds, and the browser's cache and
 // ETags answer most of those.
 func (m *Module) tilePolls(h http.Handler) http.Handler {
-	return ratelimit.New(tilePollsPerMinute, time.Minute,
+	return m.unlessExempt(h, ratelimit.New(tilePollsPerMinute, time.Minute,
 		ratelimit.WithStore(ratelimit.NewMemoryStore()),
-		ratelimit.WithKeyFunc(hub.ClientKey))(h)
+		ratelimit.WithKeyFunc(hub.ClientKey))(h))
 }
 
 const tilePollsPerMinute = 1200
+
+// unlessExempt sends requests from an address on the hub's exempt list to
+// h and the rest to limited. It reads the address as the limiter and the
+// hub do, from RemoteAddr after router.TrustedProxies, so a forwarded
+// header from an untrusted peer cannot claim an exemption.
+func (m *Module) unlessExempt(h, limited http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if _, hb := m.current(); hb != nil {
+			if p, ok := hub.ClientPrefix(r); ok && hb.IsExempt(p) {
+				h.ServeHTTP(w, r)
+				return
+			}
+		}
+		limited.ServeHTTP(w, r)
+	})
+}

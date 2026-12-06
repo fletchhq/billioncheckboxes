@@ -9,6 +9,7 @@ package hub
 import (
 	"context"
 	"log/slog"
+	"math"
 	"math/rand/v2"
 	"net/http"
 	"net/netip"
@@ -43,7 +44,7 @@ type Config struct {
 	// changes it.
 	Governor bool
 	// MaxConnsPerIP is the most connections per IPv4 address or IPv6 /64;
-	// more get 429. Default 8.
+	// more get 429. Default 8. Exempt addresses have no per-address cap.
 	MaxConnsPerIP int
 	// The toggle limits below are the defaults: SetLimits changes them
 	// while the hub runs and ResetLimits restores them.
@@ -268,9 +269,9 @@ func (h *Hub) Shutdown(ctx context.Context) error {
 }
 
 // ServeHTTP upgrades a request to an obc.v1 connection after admission:
-// the server-wide cap answers 503 and the per-address cap 429. Put
-// router.TrustedProxies, the upgrade rate limit, and the join-ticket check
-// in front of it.
+// the server-wide cap answers 503 and the per-address cap, which exempt
+// addresses skip, 429. Put router.TrustedProxies, the upgrade rate limit,
+// and the join-ticket check in front of it.
 func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if h.closing.Load() || h.runCtx == nil {
 		w.Header().Set("Retry-After", "2")
@@ -293,7 +294,12 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer h.nconns.Add(-1)
-	ip, ok := h.ips.acquire(prefix, h.cfg.MaxConnsPerIP, h.Limits().IPBurst)
+	pol := h.policy.Load()
+	perIP := h.cfg.MaxConnsPerIP
+	if pol.exempts(prefix) {
+		perIP = math.MaxInt
+	}
+	ip, ok := h.ips.acquire(prefix, perIP, pol.limits.IPBurst)
 	if !ok {
 		w.Header().Set("Retry-After", "10")
 		http.Error(w, "too many connections from your address", http.StatusTooManyRequests)

@@ -253,6 +253,50 @@ func TestExemptOnAnOpenConnection(t *testing.T) {
 	}
 }
 
+func TestExemptAddressSkipsPerAddressConnectionCap(t *testing.T) {
+	s := startHub(t, Config{MaxConnsPerIP: 2, MaxConns: 7})
+	url := proxied(t, s)
+	s.h.SetExempt([]netip.Prefix{netip.MustParsePrefix("203.0.113.7/32"), netip.MustParsePrefix("2001:db8:1::/48")})
+	status := func(ip string) int {
+		t.Helper()
+		ws, resp, err := dial(t, url, http.Header{"X-Forwarded-For": {ip}})
+		if err == nil {
+			t.Cleanup(func() { _ = ws.CloseNow() })
+			return http.StatusSwitchingProtocols
+		}
+		if resp == nil {
+			t.Fatalf("dial %s: %v", ip, err)
+		}
+		return resp.StatusCode
+	}
+
+	if got := status("198.51.100.1"); got != http.StatusSwitchingProtocols {
+		t.Fatal(got)
+	}
+	if got := status("198.51.100.1"); got != http.StatusSwitchingProtocols {
+		t.Fatal(got)
+	}
+	if got := status("198.51.100.1"); got != http.StatusTooManyRequests {
+		t.Fatalf("a public third connection: %d, want 429", got)
+	}
+	for i := range 4 {
+		if got := status("203.0.113.7"); got != http.StatusSwitchingProtocols {
+			t.Fatalf("exempt connection %d of a per-address cap of 2: %d", i+1, got)
+		}
+	}
+	if got := status("2001:db8:1:2::9"); got != http.StatusSwitchingProtocols {
+		t.Fatalf("an address inside an exempt /48: %d", got)
+	}
+	if got := status("203.0.113.7"); got != http.StatusServiceUnavailable {
+		t.Fatalf("an exempt connection over the server cap: %d, want 503", got)
+	}
+
+	s.h.Ban(netip.MustParsePrefix("203.0.113.7/32"), time.Minute)
+	if got := status("203.0.113.7"); got != http.StatusForbidden {
+		t.Fatalf("a banned exempt address: %d, want 403", got)
+	}
+}
+
 // TestExemptHighSpeedPaintingIsNotEvicted paints thousands of boxes a
 // second into the tiles the exempt connection itself watches, so it gets
 // a DELTA stream on top of its ACKs, and must stay connected.
