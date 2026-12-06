@@ -1,7 +1,233 @@
-<layouts.App title="One Billion Checkboxes">
-  <slot:head><meta name="description" content="A live grid of 1,073,741,824 checkboxes that anyone can check."></slot:head>
-  <section class="grid-intro">
-    <h1>One Billion Checkboxes</h1>
-    <p><strong>{i.CheckedText()}</strong> of 1,073,741,824 boxes checked.</p>
-  </section>
+<layouts.App title={i.Title()}>
+  <slot:head>
+    <meta name="description" content={i.Description()}>
+    <link rel="canonical" href={i.CanonicalURL()}>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="One Billion Checkboxes">
+    <meta property="og:title" content={i.Title()}>
+    <meta property="og:description" content={i.Description()}>
+    <meta property="og:url" content={i.CanonicalURL()}>
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content={i.Title()}>
+    <meta name="twitter:description" content={i.Description()}>
+    <meta name="theme-color" content="#FBFAF7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0C0E12" media="(prefers-color-scheme: dark)">
+    <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href={asset("fonts/instrument-sans-wght.woff2")}>
+    <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href={asset("fonts/ibm-plex-mono-500.woff2")}>
+  </slot:head>
+  <div id="obc" class="obc" data-checked={i.CheckedRaw()} data-at={i.AtAttr()} data-bits={i.BitsText()} data-counters={i.CountersText()}>
+    <canvas id="grid" class="grid" tabindex="0" role="application" aria-roledescription="checkbox grid" aria-label="One billion checkboxes" aria-describedby="grid-help"></canvas>
+    <p id="grid-help" class="sr-only">Drag or use the arrow keys to move; Shift moves 8 boxes and Alt 64. Space or Enter checks the focused box. Plus and minus zoom, 0 fits the whole grid, H jumps to a hotspot, G goes to a coordinate, S copies a link, and the question mark opens help.</p>
+    <canvas id="rulers" class="rulers" aria-hidden="true"></canvas>
+    <div id="tip" class="tip" hidden aria-hidden="true"><span id="tip-pos" class="mono"></span><span class="tip-rule"></span><span id="tip-state" class="caps"></span></div>
+
+    <section id="pane" class="pane glass" aria-label="Grid controls">
+      <div class="pane-head">
+        <p class="wordmark"><span class="wm-num">1,000,000,000</span><span class="wm-sub">Checkboxes</span></p>
+        <div class="pane-actions">
+          <button type="button" class="chip-btn q" data-act="about" aria-label="How it works" aria-haspopup="dialog">?</button>
+          <button type="button" class="chip-btn" data-act="collapse" aria-label="Collapse the controls" aria-expanded="true" aria-controls="pane-body">
+            <svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1 1.2 L5.5 5.6 L10 1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="pane-body" class="pane-body">
+        <div class="pane-count">
+          <p class="count-row"><span class="dot" aria-hidden="true"></span><span class="mono count" data-bind="count">{i.CheckedText()}</span><span class="mono of">/ 1,073,741,824</span></p>
+          <p class="progress-row"><span class="track" aria-hidden="true"><span class="fill" data-bind="fill"></span></span><span class="mono pct"><span data-bind="pct">{i.PercentText()}</span> checked</span></p>
+        </div>
+        <div class="pane-controls">
+          <div class="row">
+            <div class="seg" role="group" aria-label="Zoom">
+              <button type="button" data-act="zoom-out" aria-label="Zoom out">
+                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6 H11" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+              </button>
+              <span class="seg-rule" aria-hidden="true"></span>
+              <button type="button" data-act="zoom-in" aria-label="Zoom in">
+                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 V11 M1 6 H11" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+              </button>
+            </div>
+            <button type="button" class="btn" data-act="fit">Fit All</button>
+            <button type="button" class="btn amber" data-act="hotspot"><span class="dot" aria-hidden="true"></span><span>Hotspot</span></button>
+          </div>
+          <div class="row">
+            <div class="field">
+              <button type="button" class="field-btn mono" data-act="goto" data-bind="coord" aria-haspopup="dialog" aria-label="Go to a coordinate">/@16384,16384</button>
+              <button type="button" class="copy" data-act="copy" aria-label="Copy a link to this view">
+                <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><rect x="1.6" y="1.6" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><rect class="copy-front" x="4.9" y="4.9" width="7.5" height="7.5" rx="2" stroke="currentColor" stroke-width="1.3"/></svg>
+              </button>
+            </div>
+            <button type="button" class="btn icon sound" data-act="sound" aria-pressed="false" aria-label="Click sound">
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5 H4.6 L8.2 2 V12 L4.6 9 H2 Z" fill="currentColor"/><path class="waves" d="M10.4 5.4 V8.6 M12.6 3.8 V10.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/><path class="mute" d="M10 5 L13 8 M13 5 L10 8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/></svg>
+              <span class="badge-dot" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="btn icon" data-act="theme" aria-pressed="false" aria-label="Dark theme">
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 2 V12 H2 Z" fill="currentColor"/><rect x="2" y="2" width="10" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <a class="credit" href="https://fletch.page" rel="noopener" target="_blank">
+        <span class="fletch-tile" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 32 32"><path d="M2.6 28.355 L9.443 28.355 L10.963 20.752 L18.186 20.752 L21.797 15.05 L12.113 15.05 L13.244 9.348 L25.599 9.348 L29.4 3.645 L8.682 3.645 Z"/></svg></span>
+        <span class="credit-text">Built with Fletch · one Go binary</span><span aria-hidden="true">↗</span>
+      </a>
+    </section>
+    <button type="button" id="pill" class="pill glass" data-act="expand" aria-label="Show the controls" aria-controls="pane" hidden>
+      <span class="dot" aria-hidden="true"></span><span class="mono pill-count" data-bind="count">{i.CheckedText()}</span><span class="mono pct" data-bind="pct">{i.PercentText()}</span>
+      <span class="pill-chev" aria-hidden="true"><svg width="11" height="7" viewBox="0 0 11 7"><path d="M1 5.6 L5.5 1.2 L10 5.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></span>
+    </button>
+
+    <figure id="minimap-wrap" class="minimap">
+      <canvas id="minimap" width="204" height="204" role="img" aria-label="Minimap of the whole grid; press or drag to move there"></canvas>
+    </figure>
+    <p id="caption" class="caption mono" aria-hidden="true"></p>
+
+    <section class="telemetry" aria-label="Server telemetry">
+      <button type="button" class="tele-pill glass" data-act="glass" aria-expanded="false" aria-controls="glass">
+        <span class="dot live" data-bind="live-dot" aria-hidden="true"></span>
+        <span class="mono" data-bind="summary">live · {i.ViewersText()} here · {i.ClicksText()} clicks/sec</span>
+        <svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1 1.2 L5.5 5.6 L10 1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>
+      </button>
+      <div id="glass" class="glass-drawer glass" hidden>
+        <h2 class="drawer-title">Glass box</h2>
+        <p class="drawer-lede">Live numbers from the one Go process serving this page, once a second.</p>
+        <dl class="readouts">
+          <div><dt>People here now</dt><dd class="mono" data-bind="t-viewers">{i.ViewersText()}</dd></div>
+          <div><dt>Most at once</dt><dd class="mono" data-bind="t-peak">–</dd></div>
+          <div><dt>Toggles a second</dt><dd class="mono" data-bind="t-cps">{i.ClicksText()}</dd></div>
+          <div><dt>Go heap in use</dt><dd class="mono" data-bind="t-heap">–</dd></div>
+          <div><dt>Go runtime total</dt><dd class="mono" data-bind="t-mem">–</dd></div>
+          <div><dt>Process RSS</dt><dd class="mono" data-bind="t-rss">–</dd></div>
+          <div><dt>GC pause, p99</dt><dd class="mono" data-bind="t-gc">{i.GCText()}</dd></div>
+          <div><dt>GC cycles</dt><dd class="mono" data-bind="t-numgc">–</dd></div>
+          <div><dt>Goroutines</dt><dd class="mono" data-bind="t-gor">–</dd></div>
+          <div><dt>Fanout tick, p99</dt><dd class="mono" data-bind="t-tick">–</dd></div>
+          <div><dt>Egress</dt><dd class="mono" data-bind="t-egress">–</dd></div>
+          <div><dt>CPU, all cores</dt><dd class="mono" data-bind="t-cpu">–</dd></div>
+          <div><dt>Uptime</dt><dd class="mono" data-bind="t-up">–</dd></div>
+          <div><dt>Your round trip</dt><dd class="mono" data-bind="t-rtt">–</dd></div>
+        </dl>
+        <h3 class="drawer-sub">Grid memory, mapped outside the Go heap</h3>
+        <dl class="readouts">
+          <div><dt>Bitset, one bit a box</dt><dd class="mono">{i.BitsText()}</dd></div>
+          <div><dt>Counter pyramid</dt><dd class="mono">{i.CountersText()}</dd></div>
+        </dl>
+        <p class="drawer-host"><span class="tag mono">1 process · no Node · no Redis</span></p>
+        <p class="drawer-host">Served from a Vultr VPS at obc.wtz.nz · <a href="https://fletch.page" rel="noopener" target="_blank">fletch.page ↗</a></p>
+        <p class="drawer-host mono" data-bind="t-render"></p>
+      </div>
+    </section>
+
+    <header class="m-head">
+      <div class="m-count">
+        <p class="count-row"><span class="dot" aria-hidden="true"></span><span class="mono count" data-bind="count">{i.CheckedText()}</span><span class="mono of">/ 1,073,741,824</span></p>
+        <p class="m-pct"><span data-bind="pct">{i.PercentText()}</span> checked</p>
+      </div>
+      <button type="button" class="chip-btn" data-act="glass" aria-label="Server telemetry" aria-expanded="false" aria-controls="glass">
+        <svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1 5.6 L5.5 1.2 L10 5.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>
+      </button>
+      <span class="m-track" aria-hidden="true"><span class="fill" data-bind="fill"></span></span>
+    </header>
+    <nav class="m-bar glass" aria-label="Grid controls">
+      <div class="m-btns">
+        <button type="button" class="m-btn amber" data-act="hotspot"><span class="m-hot" aria-hidden="true"><span class="dot"></span></span><span>Hotspot</span></button>
+        <button type="button" class="m-btn" data-act="minimap" aria-pressed="false" aria-controls="minimap-wrap">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.8" y="2.8" width="14.4" height="14.4" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="7.5" y="7.5" width="5" height="5" fill="currentColor"/></svg><span>Minimap</span>
+        </button>
+        <button type="button" class="m-btn" data-act="goto" aria-haspopup="dialog">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.8" y="2.8" width="10" height="10" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><rect class="copy-front" x="7.2" y="7.2" width="10" height="10" rx="2.4" stroke="currentColor" stroke-width="1.5"/></svg><span>Share</span>
+        </button>
+        <button type="button" class="m-btn" data-act="theme" aria-pressed="false" aria-label="Dark theme">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 3 V17 H3 Z" fill="currentColor"/><rect x="3" y="3" width="14" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Theme</span>
+        </button>
+        <button type="button" class="m-btn" data-act="about" aria-haspopup="dialog"><span class="m-q" aria-hidden="true">?</span><span>About</span></button>
+      </div>
+      <a class="credit" href="https://fletch.page" rel="noopener" target="_blank">
+        <span class="fletch-tile" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 32 32"><path d="M2.6 28.355 L9.443 28.355 L10.963 20.752 L18.186 20.752 L21.797 15.05 L12.113 15.05 L13.244 9.348 L25.599 9.348 L29.4 3.645 L8.682 3.645 Z"/></svg></span>
+        <span class="credit-text">Built with Fletch · one Go binary ↗</span>
+      </a>
+    </nav>
+
+    {if i.Landing()}
+    <section id="landing" class="landing" aria-labelledby="landing-title">
+      <div class="land-top">
+        <p class="logo"><span class="mark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24"><path d="M4.8 12.4 L9.6 17.2 L19.2 6.4" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"/></svg></span><span class="logo-text">One Billion Checkboxes</span></p>
+        <a class="top-link" href="https://fletch.page" rel="noopener" target="_blank">fletch.page ↗</a>
+        <span class="top-rule" aria-hidden="true"></span>
+        <a class="top-link" href="https://github.com/fletchhq/billioncheckboxes" rel="noopener" target="_blank">Source ↗</a>
+      </div>
+      <div class="land-copy">
+        <h1 id="landing-title" class="hero">One billion<br>checkboxes.</h1>
+        <p class="sub">32,768 boxes on a side. Check one and everyone sees it.</p>
+        <p class="build mono">one Go binary · <span data-bind="mem">{i.MemoryText()}</span> · one VPS · no Node, no Redis, no CDN</p>
+        <div class="cta-row">
+          <button type="button" class="cta" data-act="enter"><span class="cta-box" aria-hidden="true"></span>Open the canvas</button>
+          <button type="button" class="cta-2" data-act="about" aria-haspopup="dialog"><span class="cta-2-title">How it works ↗</span><span class="cta-2-note">{i.BitsText()} holds all billion bits</span></button>
+        </div>
+      </div>
+      <div class="plate-col">
+        <div class="plate">
+          <canvas id="plate" aria-hidden="true"></canvas>
+          <p class="live-chip mono"><span class="dot" aria-hidden="true"></span>live · <span data-bind="cps">{i.ClicksText()}</span> clicks/sec</p>
+        </div>
+        <p class="plate-cap"><span class="caps" data-bind="plate-what">The middle of the grid</span><span class="mono" data-bind="plate-at">16,384 · 16,384</span><span class="cap-rule" aria-hidden="true"></span><span class="mono">zoom 6 of 8</span></p>
+      </div>
+      <div class="land-stats">
+        <div class="stat"><p class="stat-num mono" data-bind="viewers">{i.ViewersText()}</p><p class="stat-label">People here now</p></div>
+        <div class="stat"><p class="stat-num mono" data-bind="count">{i.CheckedText()}</p><p class="stat-label">Boxes checked · <span data-bind="pct">{i.PercentText()}</span></p></div>
+        <div class="stat"><p class="stat-num mono" data-bind="mem">{i.MemoryText()}</p><p class="stat-label">Server memory</p></div>
+        <div class="stat"><p class="stat-num mono" data-bind="gc">{i.GCText()}</p><p class="stat-label">GC pause</p></div>
+      </div>
+      <div class="land-foot">
+        <span class="fletch-tile" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 32 32"><path d="M2.6 28.355 L9.443 28.355 L10.963 20.752 L18.186 20.752 L21.797 15.05 L12.113 15.05 L13.244 9.348 L25.599 9.348 L29.4 3.645 L8.682 3.645 Z"/></svg></span>
+        <p>Built with Fletch, an all-Go web framework. <a href="https://fletch.page" rel="noopener" target="_blank">fletch.page ↗</a></p>
+        <a class="foot-src mono" href="https://github.com/fletchhq/billioncheckboxes" rel="noopener" target="_blank">github.com/fletchhq/billioncheckboxes</a>
+      </div>
+    </section>
+    {/if}
+
+    <dialog id="about" class="sheet" aria-labelledby="about-title">
+      <div class="sheet-head"><h2 id="about-title">How it works</h2><button type="button" class="chip-btn" data-act="close" aria-label="Close">×</button></div>
+      <div class="sheet-body">
+        <p>Every box is one bit. All 1,073,741,824 of them fit in {i.BitsText()}, kept in one memory-mapped file outside the Go heap, so the garbage collector never scans them. A {i.CountersText()} pyramid of counters answers the zoomed-out views.</p>
+        <p>Your browser holds one WebSocket to the server and speaks obc.v1, a small binary protocol. A change reaches everyone looking at its part of the grid on the next fanout tick, up to 20 times a second.</p>
+        <p>The grid is drawn by one WebGL2 shader, with a Canvas 2D fallback. It is one Go binary built with Fletch on one VPS: no Node, no Redis, no CDN.</p>
+        <h3>Keys</h3>
+        <dl class="keys">
+          <div><dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></dt><dd>Move the focus box; Shift moves 8, Alt 64</dd></div>
+          <div><dt><kbd>Space</kbd> <kbd>Enter</kbd></dt><dd>Check or uncheck the focused box</dd></div>
+          <div><dt><kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd></dt><dd>Zoom in, zoom out, fit the whole grid</dd></div>
+          <div><dt><kbd>H</kbd></dt><dd>Jump to the next hotspot</dd></div>
+          <div><dt><kbd>G</kbd> <kbd>S</kbd></dt><dd>Go to a coordinate; copy a link to this view</dd></div>
+          <div><dt><kbd>T</kbd> <kbd>?</kbd></dt><dd>Switch the theme; open this sheet</dd></div>
+        </dl>
+        <div class="sheet-settings">
+          <button type="button" class="btn sound" data-act="sound" aria-pressed="false">Click sound</button>
+          <button type="button" class="btn" data-act="theme" aria-pressed="false">Dark theme</button>
+        </div>
+        <p class="mono sheet-note" data-bind="t-render"></p>
+      </div>
+    </dialog>
+
+    <dialog id="goto" class="sheet pop" aria-labelledby="goto-title">
+      <form method="dialog" id="goto-form">
+        <div class="sheet-head"><h2 id="goto-title">Go to a box</h2><button type="button" class="chip-btn" data-act="close" aria-label="Close">×</button></div>
+        <div class="goto-fields">
+          <label>x <input id="goto-x" class="mono" inputmode="numeric" pattern="[0-9]*" required min="0" max="32767" type="number"></label>
+          <label>y <input id="goto-y" class="mono" inputmode="numeric" pattern="[0-9]*" required min="0" max="32767" type="number"></label>
+          <button type="submit" class="btn ink">Go</button>
+        </div>
+        <label class="share-label" for="share-url">Link to this view</label>
+        <div class="share-row">
+          <input id="share-url" class="mono" readonly>
+          <button type="button" class="btn" data-act="copy">Copy</button>
+          <button type="button" class="btn" data-act="native-share" hidden>Share</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+    <div id="live" class="sr-only" aria-live="polite"></div>
+    <noscript><p class="noscript">One Billion Checkboxes draws its grid with JavaScript. {i.CheckedText()} of 1,073,741,824 boxes are checked.</p></noscript>
+  </div>
 </layouts.App>

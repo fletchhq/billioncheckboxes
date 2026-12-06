@@ -11,8 +11,6 @@ import (
 	"github.com/fletchhq/fletch/crest"
 	"github.com/fletchhq/fletch/crest/slot"
 	"io"
-
-	"github.com/fletchhq/billioncheckboxes/ui/partials"
 )
 
 var crestTplApp0 = slot.Template{
@@ -43,38 +41,41 @@ var crestTplApp2 = slot.Template{
 }
 
 var crestTplApp3 = slot.Template{
-	Fingerprint: "b06910bdbc19a2d2",
+	Fingerprint: "fbc0464a51b17664",
 	Statics: []string{
-		"<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title><!--f0-->",
-		"<!--/f0--></title>\n  <link rel=\"stylesheet\" data-fa=\"1:href\"",
-		">\n  <!--f2-->",
-		"<!--/f2-->\n</head>\n<body>\n  <!--f3-->",
-		"<!--/f3-->\n  <main class=\"shell\"><!--f4-->",
-		"<!--/f4--></main>\n  <script type=\"module\" data-fa=\"5:src\"",
-		"></script>\n  <!--f6-->",
-		"<!--/f6-->\n</body>\n</html>\n",
+		"<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n  <title><!--f0-->",
+		"<!--/f0--></title>\n  <script data-fa=\"1:src\"",
+		"></script>\n  <link rel=\"icon\" type=\"image/svg+xml\" data-fa=\"2:href\"",
+		">\n  <link rel=\"stylesheet\" data-fa=\"3:href\"",
+		">\n  <!--f4-->",
+		"<!--/f4-->\n</head>\n<body>\n  <!--f5-->",
+		"<!--/f5-->\n  <script type=\"module\" data-fa=\"6:src\"",
+		"></script>\n  <!--f7-->",
+		"<!--/f7-->\n</body>\n</html>\n",
 	},
-	Kinds: []slot.SlotKind{slot.Text, slot.Attr, slot.Component, slot.Component, slot.Component, slot.Attr, slot.Component},
-	Names: []string{"", "href", "", "", "", "src", ""},
+	Kinds: []slot.SlotKind{slot.Text, slot.Attr, slot.Attr, slot.Attr, slot.Component, slot.Component, slot.Attr, slot.Component},
+	Names: []string{"", "src", "href", "href", "", "", "src", ""},
 }
 
 func (a App) Render(ctx context.Context, crestW io.Writer) error {
 	crestCW := crest.NewWriter(crestW)
-	crestCW.Raw("<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>")
+	crestCW.Raw("<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n  <title>")
 	crestCW.TextString(a.Title)
-	crestCW.Raw("</title>\n  <link rel=\"stylesheet\"")
+	crestCW.Raw("</title>\n  <script")
+	crestCW.Attr("src", crest.AssetURL(ctx, "js/theme.js"))
+	crestCW.Raw("></script>\n  <link rel=\"icon\" type=\"image/svg+xml\"")
+	crestCW.Attr("href", crest.AssetURL(ctx, "img/favicon.svg"))
+	crestCW.Raw(">\n  <link rel=\"stylesheet\"")
 	crestCW.Attr("href", crest.AssetURL(ctx, "css/app.css"))
 	crestCW.Raw(">\n  ")
 	if a.Head != nil {
 		crestCW.Component(ctx, a.Head)
 	}
 	crestCW.Raw("\n</head>\n<body>\n  ")
-	crestCW.Component(ctx, &partials.Nav{Title: a.Title})
-	crestCW.Raw("\n  <main class=\"shell\">")
 	if a.Children != nil {
 		crestCW.Component(ctx, a.Children)
 	}
-	crestCW.Raw("</main>\n  <script type=\"module\"")
+	crestCW.Raw("\n  <script type=\"module\"")
 	crestCW.Attr("src", crest.AssetURL(ctx, "js/app.js"))
 	crestCW.Raw("></script>\n  ")
 	if a.Scripts != nil {
@@ -95,40 +96,18 @@ func (a App) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 		crestD0[0] = a.Title
 	}
 	if crestTrack.Dirty() {
-		crestD0[1] = crest.AttrValue(crest.AssetURL(ctx, "css/app.css"))
+		crestD0[1] = crest.AttrValue(crest.AssetURL(ctx, "js/theme.js"))
+	}
+	if crestTrack.Dirty() {
+		crestD0[2] = crest.AttrValue(crest.AssetURL(ctx, "img/favicon.svg"))
+	}
+	if crestTrack.Dirty() {
+		crestD0[3] = crest.AttrValue(crest.AssetURL(ctx, "css/app.css"))
 	}
 	if crestTrack.Dirty("Head") {
 		if a.Head != nil {
 			{
-				crestC := slot.RenderComponent(crestTrack, crestP0+"2.", a.Head)
-				if crestC != nil {
-					for k, v := range crestC.Handlers {
-						crestH[k] = v
-					}
-					crestC.Handlers = nil
-				}
-				crestD0[2] = crestC
-			}
-		} else {
-			crestD0[2] = &slot.Rendered{Template: crestTplApp0}
-		}
-	}
-	if crestTrack.Dirty("Title") {
-		{
-			crestC := slot.RenderComponent(crestTrack, crestP0+"3.", &partials.Nav{Title: a.Title})
-			if crestC != nil {
-				for k, v := range crestC.Handlers {
-					crestH[k] = v
-				}
-				crestC.Handlers = nil
-			}
-			crestD0[3] = crestC
-		}
-	}
-	if crestTrack.Dirty("Children") {
-		if a.Children != nil {
-			{
-				crestC := slot.RenderComponent(crestTrack, crestP0+"4.", a.Children)
+				crestC := slot.RenderComponent(crestTrack, crestP0+"4.", a.Head)
 				if crestC != nil {
 					for k, v := range crestC.Handlers {
 						crestH[k] = v
@@ -138,26 +117,42 @@ func (a App) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 				crestD0[4] = crestC
 			}
 		} else {
-			crestD0[4] = &slot.Rendered{Template: crestTplApp1}
+			crestD0[4] = &slot.Rendered{Template: crestTplApp0}
 		}
 	}
-	if crestTrack.Dirty() {
-		crestD0[5] = crest.AttrValue(crest.AssetURL(ctx, "js/app.js"))
-	}
-	if crestTrack.Dirty("Scripts") {
-		if a.Scripts != nil {
+	if crestTrack.Dirty("Children") {
+		if a.Children != nil {
 			{
-				crestC := slot.RenderComponent(crestTrack, crestP0+"6.", a.Scripts)
+				crestC := slot.RenderComponent(crestTrack, crestP0+"5.", a.Children)
 				if crestC != nil {
 					for k, v := range crestC.Handlers {
 						crestH[k] = v
 					}
 					crestC.Handlers = nil
 				}
-				crestD0[6] = crestC
+				crestD0[5] = crestC
 			}
 		} else {
-			crestD0[6] = &slot.Rendered{Template: crestTplApp2}
+			crestD0[5] = &slot.Rendered{Template: crestTplApp1}
+		}
+	}
+	if crestTrack.Dirty() {
+		crestD0[6] = crest.AttrValue(crest.AssetURL(ctx, "js/app.js"))
+	}
+	if crestTrack.Dirty("Scripts") {
+		if a.Scripts != nil {
+			{
+				crestC := slot.RenderComponent(crestTrack, crestP0+"7.", a.Scripts)
+				if crestC != nil {
+					for k, v := range crestC.Handlers {
+						crestH[k] = v
+					}
+					crestC.Handlers = nil
+				}
+				crestD0[7] = crestC
+			}
+		} else {
+			crestD0[7] = &slot.Rendered{Template: crestTplApp2}
 		}
 	}
 	return slot.Rendered{Template: crestTplApp3, Dynamic: crestD0, Signals: nil, Handlers: crestH}

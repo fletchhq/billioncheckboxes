@@ -49,6 +49,9 @@ type Options struct {
 	// UpgradesPerMinute limits /ws and /ws-ticket per client address.
 	// Default 30.
 	UpgradesPerMinute int
+	// BaseURL is the public origin, such as https://obc.wtz.nz, for the
+	// page's canonical and Open Graph URLs.
+	BaseURL string
 }
 
 // Module is the grid slice of the app. It maps the grid file and starts

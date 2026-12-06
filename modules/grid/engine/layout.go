@@ -97,4 +97,8 @@ const (
 
 	// FileSize is the size of grid.obc in bytes.
 	FileSize = ctrOff + ctrLen
+	// BitsSize is the bitset's share of the mapped file, CountersSize the
+	// pyramid's.
+	BitsSize     = bitsLen
+	CountersSize = ctrLen
 )

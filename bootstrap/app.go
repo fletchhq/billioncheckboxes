@@ -56,6 +56,7 @@ func New(cfg config.Config, opts ...fletch.Option) (*fletch.App, error) {
 		TicketTTL:         gc.TicketTTL.Duration(),
 		TrustedProxies:    gc.TrustedProxies,
 		UpgradesPerMinute: gc.UpgradesPerMinute,
+		BaseURL:           cfg.App.URL,
 		Hub: hub.Config{
 			TickHz:           gc.TickHz,
 			MaxConns:         gc.MaxConns,

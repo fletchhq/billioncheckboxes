@@ -3,13 +3,11 @@ package layouts
 
 import (
 	"github.com/fletchhq/fletch/crest"
-
-	_ "github.com/fletchhq/billioncheckboxes/ui/partials"
 )
 
-// App is the page shell: the document head, the navigation bar, and the
-// page in its <slot />. A page adds tags to the head with <slot:head> and
-// scripts after the app's own with <slot:scripts>. Its template is
+// App is the page shell: the document head, the theme and style sheet, and
+// the page in its <slot />. A page adds tags to the head with <slot:head>
+// and scripts after the app's own with <slot:scripts>. Its template is
 // app.crest.
 type App struct {
 	Title    string

@@ -1,0 +1,252 @@
+package tests
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/coder/websocket"
+
+	"github.com/fletchhq/billioncheckboxes/modules/grid/proto"
+)
+
+// goldenHarness decodes every server golden vector and encodes every client
+// one with resources/js/grid/proto.js, and reports each mismatch. Frames are
+// compared by meaning, as docs/protocol.md describes them.
+const goldenHarness = `(async () => {
+  const P = await import("/js/grid/proto.js");
+  const hex = (u) => [...u].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const unhex = (h) => new Uint8Array((h.match(/../g) || []).map((x) => parseInt(x, 16)));
+  const canon = (v) => Array.isArray(v) ? v.map(canon) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v;
+  const norm = (f) => {
+    const o = { ...f };
+    delete o.words; delete o.cells; delete o.bits; delete o.qs;
+    if (f.op === "TILE" && f.lod === 0) { o.set = []; for (let i = 0; i < 4096; i++) if ((f.words[i >> 5] >>> (i & 31)) & 1) o.set.push(i); }
+    if (f.op === "TILE" && f.lod > 0) { o.cells = []; f.cells.forEach((q, i) => q && o.cells.push([i, q])); }
+    if (f.op === "DELTA") { delete o.enc; o.entries = f.lod === 0 ? [...f.bits].map((v) => [v & 4095, v >> 15]) : [...f.cells].map((c, i) => [c, f.qs[i]]); }
+    return o;
+  };
+  const out = { checked: 0, fail: [] };
+  for (const file of ["client", "control", "tile", "delta"]) {
+    const { vectors } = await (await fetch("/proto/" + file + ".json")).json();
+    for (const v of vectors) {
+      out.checked++;
+      if (file === "client") {
+        const got = hex(P.encodeClient(v.frames));
+        if (got !== v.hex) out.fail.push(file + "/" + v.name + ": encoded " + got);
+        continue;
+      }
+      const frames = [];
+      try { P.decodeServer(unhex(v.hex), (f) => frames.push(norm(f))); } catch (e) { out.fail.push(file + "/" + v.name + ": " + e.message); continue; }
+      const got = JSON.stringify(canon(frames)), want = JSON.stringify(canon(v.frames));
+      if (got !== want) out.fail.push(file + "/" + v.name + ": got " + got.slice(0, 300) + " want " + want.slice(0, 300));
+    }
+  }
+  return out;
+})()`
+
+// TestGoldenVectorsInBrowser runs the browser client's codec in headless
+// Chrome against testdata/proto, the vectors the Go codec is pinned to.
+func TestGoldenVectorsInBrowser(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.Handle("/js/", http.StripPrefix("/js/", http.FileServer(http.Dir("../resources/js"))))
+	mux.Handle("/proto/", http.StripPrefix("/proto/", http.FileServer(http.Dir("../testdata/proto"))))
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("<!doctype html><title>golden</title>")) })
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+
+	b := launchBrowser(t, srv.URL+"/")
+	b.waitTrue("page", "document.title === 'golden'", 10*time.Second)
+	var res struct {
+		Checked int
+		Fail    []string
+	}
+	if err := json.Unmarshal(b.eval(goldenHarness), &res); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range res.Fail {
+		t.Error(f)
+	}
+	want := 0
+	for _, f := range []string{"client", "control", "tile", "delta"} {
+		data, err := os.ReadFile(filepath.Join("../testdata/proto", f+".json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var v struct{ Vectors []json.RawMessage }
+		if err := json.Unmarshal(data, &v); err != nil {
+			t.Fatal(err)
+		}
+		want += len(v.Vectors)
+	}
+	if res.Checked != want || want == 0 {
+		t.Fatalf("checked %d vectors, want all %d in testdata/proto", res.Checked, want)
+	}
+	t.Logf("%d golden vectors match in Chrome", res.Checked)
+}
+
+// TestBrowserClient runs the built app and drives the real page in headless
+// Chrome with each renderer: it connects with a join ticket, loads tiles,
+// checks two boxes from the keyboard, follows the server's ACKs, and does all
+// of that with zero CSP violations, console errors, or exceptions. With
+// $OBC_SHOTS set it saves desktop and phone screenshots there.
+func TestBrowserClient(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds and runs the app binary and Chrome")
+	}
+	findChrome(t)
+	bin := buildApp(t)
+	srv, _ := startApp(t, bin, t.TempDir(), "GRID_MAX_CONNS_PER_IP=64", "GRID_UPGRADES_PER_MINUTE=1000")
+	base := "http://" + srv.addr
+	shots := os.Getenv("OBC_SHOTS")
+
+	open := func(t *testing.T, url string, mobile bool) *browser {
+		b := launchBrowser(t, "about:blank")
+		b.call("Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": `window.__csp = []; addEventListener("securitypolicyviolation", (e) => __csp.push(e.violatedDirective + " " + e.blockedURI));`})
+		if mobile {
+			b.call("Emulation.setDeviceMetricsOverride", map[string]any{"width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": true})
+			b.call("Emulation.setTouchEmulationEnabled", map[string]any{"enabled": true})
+		} else {
+			b.call("Emulation.setDeviceMetricsOverride", map[string]any{"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": false})
+		}
+		b.call("Emulation.setEmulatedMedia", map[string]any{"features": []map[string]string{{"name": "prefers-color-scheme", "value": "light"}}})
+		b.call("Page.navigate", map[string]any{"url": url})
+		return b
+	}
+	clean := func(t *testing.T, b *browser) {
+		t.Helper()
+		var csp []string
+		json.Unmarshal(b.eval("window.__csp"), &csp)
+		if len(csp) > 0 {
+			t.Errorf("CSP violations: %v", csp)
+		}
+		if p := b.problems(); len(p) > 0 {
+			t.Errorf("console errors or exceptions: %v", p)
+		}
+		if o := b.eval("document.documentElement.scrollWidth > innerWidth"); string(o) != "false" {
+			t.Error("the page overflows horizontally")
+		}
+	}
+	shot := func(b *browser, name string) {
+		if shots != "" {
+			b.eval("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))")
+			b.screenshot(filepath.Join(shots, name+".png"))
+		}
+	}
+
+	for _, tc := range []struct {
+		renderer, query string
+		x               uint16
+	}{{"webgl2", "", 16384}, {"2d", "?renderer=2d", 16400}} {
+		t.Run(tc.renderer, func(t *testing.T) {
+			b := open(t, base+"/@"+itoa(tc.x)+",16384,5.9"+tc.query, false)
+			b.waitTrue("a connection and the tile under the focus", "window.obc && obc.net.state === 'open' && obc.cache.bit("+itoa(tc.x)+", 16384) === 0 && obc.cache.peek(7, 0, 0)", 20*time.Second)
+			got := strings.Trim(string(b.eval("obc.renderer")), `"`)
+			if tc.renderer == "webgl2" && string(b.eval("!!document.createElement('canvas').getContext('webgl2')")) != "true" {
+				t.Log("this Chrome has no WebGL2; the page fell back to", got)
+			} else if got != tc.renderer {
+				t.Fatalf("renderer = %s, want %s", got, tc.renderer)
+			}
+			if landing := b.eval("!!document.getElementById('landing')"); string(landing) != "false" {
+				t.Fatal("a deep link showed the landing hero")
+			}
+			shot(b, "desktop-closeup-"+tc.renderer)
+
+			b.eval("document.getElementById('grid').focus()")
+			b.key(" ", "Space", 32)
+			b.key("ArrowRight", "ArrowRight", 39)
+			b.key("Enter", "Enter", 13)
+			x := itoa(tc.x)
+			b.waitTrue("both toggles applied", "obc.cache.bit("+x+", 16384) === 1 && obc.cache.bit("+x+" + 1, 16384) === 1", 5*time.Second)
+			b.waitTrue("the ACKs to clear the pending overlay", "document.getElementById('live').textContent.includes('checked')", 5*time.Second)
+			b.waitTrue("the URL to follow the camera", "location.pathname.startsWith('/@')", 5*time.Second)
+			deadline := time.Now().Add(5 * time.Second)
+			for {
+				var st struct{ Checked int }
+				resp, err := http.Get(base + "/v1/stats")
+				if err == nil {
+					json.NewDecoder(resp.Body).Decode(&st)
+					resp.Body.Close()
+				}
+				if st.Checked >= 2 || time.Now().After(deadline) {
+					if st.Checked < 2 {
+						t.Fatalf("server counted %d checked boxes, want at least 2", st.Checked)
+					}
+					break
+				}
+				time.Sleep(100 * time.Millisecond)
+			}
+			remoteToggle(t, srv.addr, tc.x+3, 16384)
+			b.waitTrue("another viewer's toggle", "obc.cache.bit("+x+" + 3, 16384) === 1", 5*time.Second)
+			shot(b, "desktop-toggled-"+tc.renderer)
+			b.key("t", "KeyT", 84)
+			b.waitTrue("the dark theme", "document.documentElement.dataset.theme === 'dark'", 2*time.Second)
+			b.eval("document.querySelector('.tele-pill').click()")
+			shot(b, "desktop-dark-glass-"+tc.renderer)
+			b.eval("document.querySelector('.tele-pill').click()")
+			b.key("t", "KeyT", 84)
+			b.eval("document.getElementById('grid').focus()")
+
+			b.key("0", "Digit0", 48)
+			b.waitTrue("fit all", "obc.cam.pitch < 0.05 && !obc.cam.moving", 5*time.Second)
+			shot(b, "desktop-orbit-"+tc.renderer)
+			clean(t, b)
+		})
+	}
+
+	t.Run("landing", func(t *testing.T) {
+		b := open(t, base+"/", false)
+		b.waitTrue("the landing hero", "window.obc && document.getElementById('landing') && obc.net.state === 'open'", 20*time.Second)
+		shot(b, "desktop-landing")
+		b.key("Escape", "Escape", 27)
+		b.waitTrue("the canvas after Escape", "!document.getElementById('landing') && document.activeElement.id === 'grid'", 5*time.Second)
+		clean(t, b)
+	})
+
+	t.Run("mobile", func(t *testing.T) {
+		b := open(t, base+"/", true)
+		b.waitTrue("the landing hero", "window.obc && document.getElementById('landing') && obc.net.state === 'open'", 20*time.Second)
+		shot(b, "mobile-landing")
+		b.eval("document.querySelector('[data-act=enter]').click()")
+		b.waitTrue("the canvas", "!document.getElementById('landing')", 5*time.Second)
+		b.waitTrue("tiles", "obc.cache.peek(0, 256, 256)", 10*time.Second)
+		shot(b, "mobile-canvas")
+		clean(t, b)
+	})
+}
+
+// remoteToggle checks box (x, y) from a second, plain WebSocket viewer.
+func remoteToggle(t *testing.T, addr string, x, y uint16) {
+	t.Helper()
+	resp, err := http.Get("http://" + addr + "/ws-ticket")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ticket struct{ URL string }
+	json.NewDecoder(resp.Body).Decode(&ticket)
+	resp.Body.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	ws, _, err := websocket.Dial(ctx, "ws://"+addr+ticket.URL, &websocket.DialOptions{Subprotocols: []string{proto.Subprotocol}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ws.CloseNow()
+	awaitOp(t, ws, proto.OpHello)
+	msg := proto.AppendClient(nil, proto.ClientFrame{Op: proto.OpToggle, Toggle: proto.Toggle{X: x, Y: y, V: true, CSeq: 1}})
+	if err := ws.Write(ctx, websocket.MessageBinary, msg); err != nil {
+		t.Fatal(err)
+	}
+	if ack := awaitOp(t, ws, proto.OpAck); ack.Ack.Status != proto.AckApplied {
+		t.Fatalf("remote toggle: ACK %+v", ack.Ack)
+	}
+}
+
+func itoa[T ~int | ~uint16](n T) string { return strconv.Itoa(int(n)) }

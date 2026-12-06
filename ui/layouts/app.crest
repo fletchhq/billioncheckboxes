@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{a.Title}</title>
+  <script src={asset("js/theme.js")}></script>
+  <link rel="icon" type="image/svg+xml" href={asset("img/favicon.svg")}>
   <link rel="stylesheet" href={asset("css/app.css")}>
   <slot name="head" />
 </head>
 <body>
-  <partials.Nav title={a.Title} />
-  <main class="shell"><slot /></main>
+  <slot />
   <script type="module" src={asset("js/app.js")}></script>
   <slot name="scripts" />
 </body>

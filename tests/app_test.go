@@ -40,10 +40,32 @@ func TestAppServesTheGridPage(t *testing.T) {
 		return bootstrap.New(testConfig(t), d.Options()...)
 	})
 	start(t, tk)
-	body := tk.Get("/").RequireStatus(200).Text()
-	if !strings.Contains(body, "<strong>0</strong> of 1,073,741,824 boxes checked") {
-		t.Fatalf("grid page = %q", body)
+	res := tk.Get("/").RequireStatus(200)
+	body := res.Text()
+	for _, want := range []string{`data-checked="0"`, `id="landing"`, `<meta property="og:title" content="One Billion Checkboxes">`, "0.000%"} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("grid page lacks %q:\n%s", want, body)
+		}
 	}
+	csp := res.Header.Get("Content-Security-Policy")
+	for _, want := range []string{"script-src 'self' 'nonce-", "connect-src 'self'", "font-src 'self'"} {
+		if !strings.Contains(csp, want) {
+			t.Errorf("CSP %q lacks %q", csp, want)
+		}
+	}
+	if strings.Contains(csp, "unsafe-eval") || strings.Contains(csp, "unsafe-inline") {
+		t.Errorf("CSP allows unsafe sources: %q", csp)
+	}
+	if strings.Contains(body, " style=") {
+		t.Error("the page has an inline style attribute")
+	}
+
+	deep := tk.Get("/@16384,100,5.9").RequireStatus(200).Text()
+	if strings.Contains(deep, `id="landing"`) || !strings.Contains(deep, `data-at="16384,100,5.9"`) || !strings.Contains(deep, "/@16384,100,5.9\">") {
+		t.Fatalf("deep link page:\n%s", deep)
+	}
+	tk.Get("/@32768,0").RequireStatus(404)
+
 	if ready := tk.Get("/readyz").RequireStatus(200).Text(); !strings.Contains(ready, `"grid"`) {
 		t.Fatalf("/readyz does not report the grid: %s", ready)
 	}
