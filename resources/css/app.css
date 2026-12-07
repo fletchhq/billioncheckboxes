@@ -550,8 +550,21 @@ a {
   text-decoration: none;
 }
 
+.credit:hover {
+  color: var(--ink);
+}
+
 .credit-text {
   flex: 1;
+}
+
+.credit-handle {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.credit-by:hover .credit-handle {
+  color: var(--amber);
 }
 
 .fletch-tile {
@@ -1082,6 +1095,16 @@ input {
   color: var(--ink-500);
 }
 
+.build-link {
+  color: var(--ink-600);
+  text-decoration: none;
+}
+
+.build-link:hover {
+  color: var(--amber);
+  text-decoration: underline;
+}
+
 .cta-row {
   display: flex;
   align-items: center;
@@ -1403,7 +1426,7 @@ input {
     display: block;
     left: 50%;
     right: auto;
-    bottom: 132px;
+    bottom: 160px;
     translate: -50% 0;
   }
 
@@ -1411,7 +1434,7 @@ input {
     top: 76px;
     left: 12px;
     right: 12px;
-    max-height: calc(100% - 200px);
+    max-height: calc(100% - 228px);
     align-items: stretch;
   }
 

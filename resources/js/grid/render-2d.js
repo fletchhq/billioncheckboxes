@@ -238,7 +238,7 @@ export class Canvas2DRenderer {
   effects(sc) {
     const ctx = this.ctx, cam = sc.cam, pal = sc.palette, P = cam.pitch, u = (P * 0.7) / 42;
     for (const f of sc.fx) {
-      const t = sc.now - f.t0, [x, y] = cam.toScreen(f.x + 0.5, f.y + 0.5);
+      const t = Math.max(sc.now - f.t0, 0), [x, y] = cam.toScreen(f.x + 0.5, f.y + 0.5);
       if (f.kind === RIPPLE) {
         const k = Math.min(1, t / 400), al = t < 400 ? mix(1, pal.rippleA, k) : pal.rippleA * Math.max(0, 1 - (t - 400) / 260);
         ctx.strokeStyle = css(pal.amber, al);

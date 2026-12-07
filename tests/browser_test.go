@@ -109,9 +109,12 @@ func TestBrowserClient(t *testing.T) {
 	base := "http://" + srv.addr
 	shots := os.Getenv("OBC_SHOTS")
 
-	open := func(t *testing.T, url string, mobile bool) *browser {
+	open := func(t *testing.T, url string, mobile bool, scripts ...string) *browser {
 		b := launchBrowser(t, "about:blank")
 		b.call("Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": `window.__csp = []; addEventListener("securitypolicyviolation", (e) => __csp.push(e.violatedDirective + " " + e.blockedURI));`})
+		for _, src := range scripts {
+			b.call("Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": src})
+		}
 		if mobile {
 			b.call("Emulation.setDeviceMetricsOverride", map[string]any{"width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": true})
 			b.call("Emulation.setTouchEmulationEnabled", map[string]any{"enabled": true})
@@ -202,6 +205,54 @@ func TestBrowserClient(t *testing.T) {
 			clean(t, b)
 		})
 	}
+
+	t.Run("webgl2 broken falls back", func(t *testing.T) {
+		if string(launchBrowser(t, "about:blank").eval("!!document.createElement('canvas').getContext('webgl2')")) != "true" {
+			t.Skip("this Chrome has no WebGL2")
+		}
+		const x = 16440
+		b := open(t, base+"/@"+itoa(x)+",16384,5.9", false, `WebGL2RenderingContext.prototype.drawArrays = () => {};`)
+		b.waitTrue("a connection and the tile under the focus", "window.obc && window.obc.net && obc.net.state === 'open' && obc.cache.bit("+itoa(x)+", 16384) === 0", 20*time.Second)
+		b.waitTrue("the switch to Canvas 2D", "obc.renderer === '2d'", 5*time.Second)
+		if got := string(b.eval("document.getElementById('obc').dataset.renderer")); got != `"2d"` {
+			t.Errorf("#obc data-renderer = %s, want 2d", got)
+		}
+		if got := string(b.eval("[...document.querySelectorAll('[data-bind=t-render]')].map((e) => e.textContent).join('|')")); got != `"Drawn with Canvas 2D|Drawn with Canvas 2D"` {
+			t.Errorf("t-render badges = %s, want Drawn with Canvas 2D in both", got)
+		}
+		if got := string(b.eval("obc.fallback")); got == `""` || got == "" {
+			t.Error("obc.fallback is empty after the fallback")
+		}
+		if got := string(b.eval("document.querySelectorAll('canvas#grid').length")); got != "1" {
+			t.Errorf("%s #grid canvases in the page, want 1", got)
+		}
+
+		b.eval("document.getElementById('grid').focus()")
+		b.key(" ", "Space", 32)
+		b.waitTrue("the Space toggle", "obc.cache.bit("+itoa(x)+", 16384) === 1", 5*time.Second)
+		var at []float64
+		_ = json.Unmarshal(b.eval("(() => { const r = document.getElementById('grid').getBoundingClientRect(), [sx, sy] = obc.cam.toScreen("+itoa(x+2)+" + 0.5, 16384.5); return [r.left + sx, r.top + sy]; })()"), &at)
+		if len(at) != 2 {
+			t.Fatal("no screen position for the box to click")
+		}
+		for _, typ := range []string{"mouseMoved", "mousePressed", "mouseReleased"} {
+			b.call("Input.dispatchMouseEvent", map[string]any{"type": typ, "x": at[0], "y": at[1], "button": "left", "clickCount": 1})
+		}
+		b.waitTrue("the click toggle", "obc.cache.bit("+itoa(x+2)+", 16384) === 1", 5*time.Second)
+		b.waitTrue("the ACKs", "document.getElementById('live').textContent.includes('checked')", 5*time.Second)
+
+		warned := 0
+		for _, p := range b.problems() {
+			if strings.HasPrefix(p, "console.warning: WebGL2 drew a broken first frame (") {
+				warned++
+			} else {
+				t.Errorf("unexpected console error, warning, or exception: %s", p)
+			}
+		}
+		if warned != 1 {
+			t.Errorf("%d fallback warnings, want exactly 1", warned)
+		}
+	})
 
 	t.Run("landing", func(t *testing.T) {
 		b := open(t, base+"/", false)

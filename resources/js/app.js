@@ -53,22 +53,39 @@ function toggleTheme() {
 
 // --- renderer --------------------------------------------------------------
 
-let canvas = $("grid"), renderer = null, losses = 0;
+// glFailed holds why WebGL2 was given up for this page; checkGL asks the
+// next frame to read back what the GL renderer drew.
+let canvas = $("grid"), renderer = null, losses = 0, glFailed = "", checkGL = false;
 
 function makeRenderer() {
-  if (params.get("renderer") !== "2d" && losses < 3) {
+  if (params.get("renderer") !== "2d" && losses < 3 && !glFailed) {
     try {
-      return new GLRenderer(canvas);
-    } catch {}
+      const r = new GLRenderer(canvas);
+      checkGL = true;
+      return r;
+    } catch (e) {
+      glFailed = e.message || "webgl2 failed";
+      // A canvas that ever held a WebGL context cannot give a 2D one.
+      if (e.message !== "no webgl2") freshCanvas();
+    }
   }
   return new Canvas2DRenderer(canvas);
 }
 
+function freshCanvas() {
+  const old = canvas;
+  canvas = old.cloneNode(false);
+  old.replaceWith(canvas);
+  return old;
+}
+
 function swapTo2D() {
-  const fresh = canvas.cloneNode(false);
-  canvas.replaceWith(fresh);
-  canvas = fresh;
+  const focused = document.activeElement === canvas;
+  freshCanvas();
+  checkGL = false;
+  renderer?.gl?.getExtension("WEBGL_lose_context")?.loseContext();
   setup();
+  if (focused) canvas.focus({ preventScroll: true });
 }
 
 function setup() {
@@ -87,12 +104,22 @@ function setup() {
     redraw();
   });
   if (renderer.kind === "webgl2") {
-    canvas.addEventListener("webglcontextlost", (ev) => {
+    const cv = canvas;
+    cv.addEventListener("webglcontextlost", (ev) => {
+      if (cv !== canvas) return;
       ev.preventDefault();
-      if (++losses >= 3) swapTo2D();
+      if (++losses >= 3) { glFailed = "webgl2 context lost"; swapTo2D(); }
     });
-    canvas.addEventListener("webglcontextrestored", () => {
-      renderer.restore();
+    cv.addEventListener("webglcontextrestored", () => {
+      if (cv !== canvas) return;
+      try {
+        renderer.restore();
+      } catch (e) {
+        glFailed = e.message || "webgl2 restore failed";
+        swapTo2D();
+        return;
+      }
+      checkGL = true;
       redraw();
     });
   }
@@ -130,6 +157,18 @@ function frame(now) {
   sparks = sparks.filter((f) => now - f.t0 < 1400);
   if (moving || dirty || sc.fx.length) {
     renderer.render(sc);
+    if (checkGL) {
+      const why = renderer.check();
+      if (why !== null) {
+        checkGL = false;
+        if (why) {
+          glFailed = why;
+          console.warn("WebGL2 drew a broken first frame (" + why + "); switched to Canvas 2D");
+          swapTo2D();
+          renderer.render(sc);
+        }
+      }
+    }
     drawRulers();
     if (plate) plate.render();
     dirty = false;
@@ -137,7 +176,7 @@ function frame(now) {
   minimap.draw(sc, hotspots, sparks, reduced());
   subscribe(moving);
   caption();
-  if (moving || sc.fx.length || sparks.length) raf = requestAnimationFrame(frame);
+  if ((moving || sc.fx.length || sparks.length) && !raf) raf = requestAnimationFrame(frame);
   else settle();
 }
 
@@ -730,4 +769,4 @@ fetch("/v1/stats", { cache: "no-store" })
 net.viewport(1, MINI_RECT);
 net.connect();
 redraw();
-window.obc = { cam, cache, net, sc, get renderer() { return renderer.kind; } };
+window.obc = { cam, cache, net, sc, get renderer() { return renderer.kind; }, get fallback() { return glFailed; } };
