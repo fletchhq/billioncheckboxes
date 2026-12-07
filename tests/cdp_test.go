@@ -278,6 +278,57 @@ func (b *browser) key(k, code string, keyCode int) {
 	}
 }
 
+// mouse sends one real left-button event at (x, y), so hit testing, inert,
+// and dialog backdrops apply as they do for a person.
+func (b *browser) mouse(typ string, x, y float64) {
+	b.call("Input.dispatchMouseEvent", map[string]any{"type": typ, "x": x, "y": y, "button": "left", "clickCount": 1})
+}
+
+func (b *browser) mouseClick(x, y float64) {
+	for _, typ := range []string{"mouseMoved", "mousePressed", "mouseReleased"} {
+		b.mouse(typ, x, y)
+	}
+}
+
+// at returns the point dx pixels in from the left of the first element
+// matching sel and fy of the way down it.
+func (b *browser) at(sel string, dx, fy float64) (float64, float64) {
+	b.t.Helper()
+	var p []float64
+	js, _ := json.Marshal(sel)
+	_ = json.Unmarshal(b.eval(fmt.Sprintf("(() => { const r = document.querySelector(%s)?.getBoundingClientRect(); return r ? [r.left + %g, r.top + r.height * %g] : null; })()", js, dx, fy)), &p)
+	if len(p) != 2 {
+		b.t.Fatalf("no element matches %s", sel)
+	}
+	return p[0], p[1]
+}
+
+func (b *browser) mouseClickOn(sel string) {
+	b.t.Helper()
+	var w float64
+	js, _ := json.Marshal(sel)
+	_ = json.Unmarshal(b.eval(fmt.Sprintf("document.querySelector(%s)?.getBoundingClientRect().width ?? 0", js)), &w)
+	b.mouseClick(b.at(sel, w/2, 0.5))
+}
+
+func (b *browser) mouseClickAt(sel string, dx, fy float64) {
+	b.t.Helper()
+	b.mouseClick(b.at(sel, dx, fy))
+}
+
+// mouseDrag presses on the middle of sel and releases at (x, y).
+func (b *browser) mouseDrag(sel string, x, y float64) {
+	b.t.Helper()
+	var w float64
+	js, _ := json.Marshal(sel)
+	_ = json.Unmarshal(b.eval(fmt.Sprintf("document.querySelector(%s)?.getBoundingClientRect().width ?? 0", js)), &w)
+	sx, sy := b.at(sel, w/2, 0.5)
+	b.mouse("mouseMoved", sx, sy)
+	b.mouse("mousePressed", sx, sy)
+	b.mouse("mouseMoved", x, y)
+	b.mouse("mouseReleased", x, y)
+}
+
 // screenshot writes a PNG of the page to path.
 func (b *browser) screenshot(path string) {
 	b.t.Helper()

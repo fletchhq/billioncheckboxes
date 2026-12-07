@@ -656,9 +656,21 @@ root.addEventListener("click", (ev) => {
   if (b && actions[b.dataset.act]) actions[b.dataset.act](b);
 });
 
+// The panel's own edge and scrollbar also target the dialog, so test the
+// point; a drag from inside the panel out to the backdrop must not close it.
+function outside(d, ev) {
+  const r = d.getBoundingClientRect();
+  return ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom;
+}
+
 for (const d of root.querySelectorAll("dialog")) {
-  d.addEventListener("click", (ev) => ev.target === d && d.close());
-  d.addEventListener("close", () => canvas.focus({ preventScroll: true }));
+  let downOutside = false;
+  d.addEventListener("pointerdown", (ev) => (downOutside = ev.target === d && outside(d, ev)));
+  d.addEventListener("click", (ev) => {
+    if (downOutside && ev.target === d && outside(d, ev)) d.close();
+    downOutside = false;
+  });
+  d.addEventListener("close", () => !landing && canvas.focus({ preventScroll: true }));
 }
 
 $("goto-form").addEventListener("submit", () => {
@@ -687,7 +699,8 @@ function plateTarget(spark) {
 }
 
 function setupLanding() {
-  for (const el of root.children) if (el !== landing) el.inert = true;
+  // An inert dialog takes no clicks or focus even after showModal.
+  for (const el of root.children) if (el !== landing && el.localName !== "dialog") el.inert = true;
   const pc = $("plate"), pcam = new Camera(), r2 = new Canvas2DRenderer(pc);
   plate = {
     cam: pcam,

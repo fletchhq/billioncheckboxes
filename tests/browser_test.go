@@ -263,6 +263,70 @@ func TestBrowserClient(t *testing.T) {
 		clean(t, b)
 	})
 
+	t.Run("dialogs close", func(t *testing.T) {
+		b := open(t, base+"/", false)
+		b.waitTrue("the landing hero", "window.obc && window.obc.net && document.getElementById('landing') && obc.net.state === 'open'", 20*time.Second)
+		closes := func(t *testing.T, id, opener string, openKey []any) {
+			t.Helper()
+			show := func() {
+				t.Helper()
+				if openKey != nil {
+					b.key(openKey[0].(string), openKey[1].(string), openKey[2].(int))
+				} else {
+					b.mouseClickOn(opener)
+				}
+				b.waitTrue("#"+id+" to open", "document.getElementById('"+id+"').open", 2*time.Second)
+			}
+			shut := func(how string) {
+				t.Helper()
+				b.waitTrue("#"+id+" to close by "+how, "!document.getElementById('"+id+"').open", 2*time.Second)
+			}
+			show()
+			b.mouseClickOn("#" + id + " [data-act=close]")
+			shut("the close button")
+
+			show()
+			b.mouseClickOn("#" + id + " .sheet-head h2")
+			b.mouseClickAt("#"+id, 2, 0.5)
+			b.mouseDrag("#"+id+" .sheet-head h2", 8, 8)
+			time.Sleep(150 * time.Millisecond)
+			if string(b.eval("document.getElementById('"+id+"').open")) != "true" {
+				t.Fatalf("a click or drag that started inside #%s closed it", id)
+			}
+			b.mouseClick(8, 8)
+			shut("a backdrop click")
+
+			show()
+			b.key("Escape", "Escape", 27)
+			shut("Escape")
+		}
+
+		b.mouseClickOn("#landing [data-act=about]")
+		b.waitTrue("#about to open", "document.getElementById('about').open", 2*time.Second)
+		if w, _ := strconv.Atoi(string(b.eval("Math.round(document.getElementById('about').getBoundingClientRect().width)"))); w < 720 || w > 760 {
+			t.Errorf("#about is %dpx wide on a 1440px screen, want 720 to 760", w)
+		}
+		if cols := string(b.eval("getComputedStyle(document.querySelector('#about .callouts')).gridTemplateColumns.split(' ').length")); cols != "2" {
+			t.Errorf("#about callouts lay out in %s columns, want 2", cols)
+		}
+		shot(b, "desktop-about")
+		b.key("Escape", "Escape", 27)
+		b.waitTrue("#about to close", "!document.getElementById('about').open", 2*time.Second)
+
+		closes(t, "about", "#landing [data-act=about]", nil)
+		if string(b.eval("!!document.getElementById('landing')")) != "true" {
+			t.Fatal("closing How it works left the landing page")
+		}
+		b.key("Escape", "Escape", 27)
+		b.waitTrue("the canvas after Escape", "!document.getElementById('landing') && document.activeElement.id === 'grid'", 5*time.Second)
+
+		closes(t, "about", "#pane [data-act=about]", nil)
+		closes(t, "about", "", []any{"?", "Slash", 191})
+		closes(t, "goto", "#pane [data-act=goto]", nil)
+		b.waitTrue("the canvas focus back", "document.activeElement.id === 'grid'", 2*time.Second)
+		clean(t, b)
+	})
+
 	t.Run("mobile", func(t *testing.T) {
 		b := open(t, base+"/", true)
 		b.waitTrue("the landing hero", "window.obc && window.obc.net && document.getElementById('landing') && obc.net.state === 'open'", 20*time.Second)
@@ -271,6 +335,11 @@ func TestBrowserClient(t *testing.T) {
 		b.waitTrue("the canvas", "!document.getElementById('landing')", 5*time.Second)
 		b.waitTrue("tiles", "obc.cache.peek(0, 256, 256)", 10*time.Second)
 		shot(b, "mobile-canvas")
+		b.eval("document.querySelector('.m-bar [data-act=about]').click()")
+		b.waitTrue("#about to open", "document.getElementById('about').open", 2*time.Second)
+		shot(b, "mobile-about")
+		b.eval("document.querySelector('#about [data-act=close]').click()")
+		b.waitTrue("#about to close", "!document.getElementById('about').open", 2*time.Second)
 		clean(t, b)
 	})
 

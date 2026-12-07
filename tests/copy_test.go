@@ -31,15 +31,23 @@ func TestPageCarriesTheReviewedCopyAndShareTags(t *testing.T) {
 		"1,073,741,824 shared boxes, live for everyone on the page. Pan the whole board, zoom from full orbit down to a single square, and toggle anything in real time.",
 		"Start clicking</button>",
 		`<span class="cta-2-title">How it works</span>`,
-		"obc.wtz.nz · One pure-Go binary · Built with Fletch",
-		"One Billion Checkboxes is a 32,768 × 32,768 multiplayer grid (1,073,741,824 boxes) served from a single pure-Go binary (CGO_ENABLED=0).",
+		`<p class="build mono">One pure-Go binary · Built with Fletch</p>`,
+		"A 32,768 × 32,768 multiplayer grid (1,073,741,824 boxes) served by one pure-Go binary built with Fletch.",
 		"<h3>Memory & Storage</h3>", "<h3>Live Multiplayer</h3>", "<h3>The Canvas</h3>", "<h3>Bots & Rules</h3>",
-		"every toggle is lock-free and zero-allocation via atomic.Uint64.Or and .And.",
-		"Sight v0.3.0, and Pulse v0.1.0, deployed with Ship. Source code is dual-licensed MIT / Apache-2.0",
+		"each toggle is a lock-free atomic with zero allocations.",
+		"Sight, and Pulse, deployed with Ship. MIT / Apache-2.0",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the page lacks %q", want)
 		}
+	}
+	for _, gone := range []string{"obc.wtz.nz", "v0.3.0", "v0.1.0"} {
+		if strings.Contains(body, gone) {
+			t.Errorf("the page still shows %q", gone)
+		}
+	}
+	if n := strings.Count(body, "@_watzon"); n != 3 {
+		t.Errorf("@_watzon credit appears %d times, want 3: the controls pane, the mobile bar, and the landing footer", n)
 	}
 	if deep := tk.Get("/@100,200").Text(); !strings.Contains(deep, "<title>One Billion Checkboxes · 100, 200</title>") {
 		t.Error("a deep link lost its own title")
