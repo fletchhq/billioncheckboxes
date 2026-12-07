@@ -8,7 +8,7 @@ import (
 	"net/netip"
 	"testing"
 
-	"github.com/fletchhq/fletch/router"
+	"fletch.page/router"
 )
 
 func TestExemptAddressSkipsHTTPRateLimits(t *testing.T) {

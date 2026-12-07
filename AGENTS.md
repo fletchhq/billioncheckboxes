@@ -1,7 +1,7 @@
-<!-- fletch:begin v0.3.0 -->
+<!-- fletch:begin v0.5.0 -->
 ## Fletch
 
-This app uses Fletch 0.3.0 (module `github.com/fletchhq/billioncheckboxes`). `fletch ax sync` writes this block; edit outside the markers.
+This app uses Fletch 0.5.0 (module `github.com/fletchhq/billioncheckboxes`). `fletch ax sync` writes this block; edit outside the markers.
 
 ### Layout
 
@@ -88,7 +88,7 @@ Use the CLI form: it works the same in every client. The MCP tool of the same na
 - `.agents/skills/modules/SKILL.md`: Use when adding a feature, a module, or code that crosses modules: routes, handlers, services, views, jobs, events, or policies.
 - `.agents/skills/multi-node/SKILL.md`: Use when running Fletch on more than one node, choosing a pub/sub or session backend, or gating a deploy on Live state changes.
 - `.agents/skills/pubsub-and-events/SKILL.md`: Use when publishing or handling domain events, fanning out to Live pages, or choosing a pub/sub backend.
-- `.agents/skills/pulse/SKILL.md` (pulse): Use when wiring, configuring, or debugging github.com/fletchhq/pulse telemetry collectors, stores, or the pulsesight Sight plugin.
+- `.agents/skills/pulse/SKILL.md` (pulse): Use when wiring, configuring, or debugging fletch.page/pulse telemetry collectors, stores, or the pulsesight Sight plugin.
 - `.agents/skills/routes-and-auth/SKILL.md`: Use when adding a route, a typed input, an authorization rule, sign-in, sessions, two-factor or passkey login, OAuth providers, or tokens.
 - `.agents/skills/sight/SKILL.md` (sight): Use when building or changing a Sight back-office panel or plugin: resources, sections, fields, rich text, widgets, uploads, actions, dashboards, trash, impersonation, quiversight.
 - `.agents/skills/storage/SKILL.md`: Use when storing files or uploads, adding a storage disk, or serving stored objects.

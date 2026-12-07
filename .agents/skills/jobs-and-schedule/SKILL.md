@@ -2,7 +2,7 @@
 name: jobs-and-schedule
 description: "Use when adding background jobs, retries, or periodic schedules."
 ---
-<!-- fletch:managed skill=jobs-and-schedule source=github.com/fletchhq/fletch (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
+<!-- fletch:managed skill=jobs-and-schedule source=fletch.page (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
 
 # Jobs and schedule
 

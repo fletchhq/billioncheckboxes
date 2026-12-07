@@ -2,7 +2,7 @@
 name: storage
 description: "Use when storing files or uploads, adding a storage disk, or serving stored objects."
 ---
-<!-- fletch:managed skill=storage source=github.com/fletchhq/fletch (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
+<!-- fletch:managed skill=storage source=fletch.page (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
 
 # Storage
 

@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/fletch"
-	fconfig "github.com/fletchhq/fletch/config"
-	"github.com/fletchhq/fletch/testkit"
+	"fletch.page"
+	fconfig "fletch.page/config"
+	"fletch.page/testkit"
 
 	"github.com/fletchhq/billioncheckboxes/bootstrap"
 	"github.com/fletchhq/billioncheckboxes/config"

@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
-	"github.com/fletchhq/fletch/nock/sqlite"
+	"fletch.page/nock/sqlite"
 
 	"github.com/fletchhq/billioncheckboxes/modules/grid"
 	"github.com/fletchhq/billioncheckboxes/modules/grid/hub"

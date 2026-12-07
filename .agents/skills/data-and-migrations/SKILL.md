@@ -2,7 +2,7 @@
 name: data-and-migrations
 description: "Use when changing the database schema, writing migrations, querying data, or soft-deleting rows."
 ---
-<!-- fletch:managed skill=data-and-migrations source=github.com/fletchhq/fletch (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
+<!-- fletch:managed skill=data-and-migrations source=fletch.page (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
 
 # Data and migrations
 

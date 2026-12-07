@@ -4,7 +4,7 @@
 package grid
 
 import (
-	"github.com/fletchhq/fletch/router"
+	"fletch.page/router"
 	"strconv"
 )
 

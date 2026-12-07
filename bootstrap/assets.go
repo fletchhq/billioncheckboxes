@@ -7,7 +7,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/fletchhq/fletch/assets"
+	"fletch.page/assets"
 )
 
 // assetResolver serves the fingerprinted files that fletch assets build

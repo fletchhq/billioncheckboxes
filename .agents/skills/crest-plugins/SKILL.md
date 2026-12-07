@@ -2,7 +2,7 @@
 name: crest-plugins
 description: "Use when adding, configuring, or writing a Crest element plugin (<f:icon>, <f:img>, <f:markdown>, or your own)."
 ---
-<!-- fletch:managed skill=crest-plugins source=github.com/fletchhq/fletch (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
+<!-- fletch:managed skill=crest-plugins source=fletch.page (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
 
 # Crest plugins
 

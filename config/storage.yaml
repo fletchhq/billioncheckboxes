@@ -17,7 +17,7 @@ disks:
   # role, instance profile) unless you set access_key_id and secret_access_key
   # through credentials or the environment. Add the s3 adapter in
   # bootstrap/storage.go:
-  #   go get github.com/fletchhq/fletch/storage/s3
+  #   go get fletch.page/storage/s3
   # s3:
   #   driver: s3
   #   bucket: ${S3_BUCKET:?set S3_BUCKET}

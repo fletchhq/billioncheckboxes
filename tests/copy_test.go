@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch"
-	"github.com/fletchhq/fletch/testkit"
+	"fletch.page"
+	"fletch.page/testkit"
 
 	"github.com/fletchhq/billioncheckboxes/bootstrap"
 )

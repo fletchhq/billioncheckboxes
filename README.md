@@ -10,7 +10,7 @@ A 32,768 × 32,768 multiplayer grid (1,073,741,824 boxes) served from a single p
 - **Binary WebSockets.** A 16-shard hub ticks at 20 Hz over `obc.v1`
   ([docs/protocol.md](docs/protocol.md)): dirty tiles are XOR-diffed, encoded once, and fanned out.
 - **WebGL2 canvas** with a Canvas 2D fallback; vanilla ES modules, no npm, no Node.
-- **Ops console** at `/admin` (Sight v0.3.0, Quiver, and Pulse v0.1.0), behind a password login.
+- **Ops console** at `/admin` (Sight v0.4.0, Quiver, and Pulse v0.2.0), behind a password login.
 
 Load run (`./app grid loadtest`, on an M5 Pro, 60 s, 6,020 viewers of which 1,020
 hot and 20 abusive): 8,319 applied toggles/s, tick p50 2.33 ms and p99 3.61 ms, RSS 750 MiB,
@@ -77,7 +77,7 @@ answers 503 and the page falls back to polling `GET /v1/tile/{lod}/{tx}/{ty}` re
 
 ## Ops console
 
-`/admin` is a [Sight](https://github.com/fletchhq/sight) v0.3.0 panel with three parts:
+`/admin` is a [Sight](https://github.com/fletchhq/sight) v0.4.0 panel with three parts:
 
 - **Grid** (dashboard and page): boxes checked, viewers online, toggles a second, process RSS, Go
   heap, tick rate and p99; buttons for **Checkpoint**, **Audit pyramid**, **Freeze / Unfreeze**;

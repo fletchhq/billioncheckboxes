@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/cli"
+	"fletch.page/cli"
 
 	"github.com/fletchhq/billioncheckboxes/modules/grid/engine"
 )

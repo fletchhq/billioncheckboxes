@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/quiver"
+	"fletch.page/quiver"
 )
 
 // keepSnapshots is how many checkpoints storage/backups keeps.

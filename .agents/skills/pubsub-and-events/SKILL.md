@@ -2,7 +2,7 @@
 name: pubsub-and-events
 description: "Use when publishing or handling domain events, fanning out to Live pages, or choosing a pub/sub backend."
 ---
-<!-- fletch:managed skill=pubsub-and-events source=github.com/fletchhq/fletch (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
+<!-- fletch:managed skill=pubsub-and-events source=fletch.page (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
 
 # Pub/sub and events
 

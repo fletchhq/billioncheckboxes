@@ -5,7 +5,7 @@ package seeders
 import (
 	"slices"
 
-	"github.com/fletchhq/fletch/nock/migrate"
+	"fletch.page/nock/migrate"
 )
 
 var registry []migrate.Seeder

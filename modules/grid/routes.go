@@ -5,11 +5,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch"
-	"github.com/fletchhq/fletch/crest"
-	"github.com/fletchhq/fletch/router"
-	"github.com/fletchhq/fletch/router/ratelimit"
-	"github.com/fletchhq/fletch/router/secure"
+	"fletch.page"
+	"fletch.page/crest"
+	"fletch.page/router"
+	"fletch.page/router/ratelimit"
+	"fletch.page/router/secure"
 
 	"github.com/fletchhq/billioncheckboxes/modules/grid/hub"
 )

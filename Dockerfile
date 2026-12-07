@@ -17,7 +17,7 @@ ENV CGO_ENABLED=0
 COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/go/pkg/mod \
-    go mod download && go install github.com/fletchhq/fletch/cmd/fletch@v0.3.0
+    go mod download && go install fletch.page/cmd/fletch@v0.5.0
 COPY . .
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/go/pkg/mod \

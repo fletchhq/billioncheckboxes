@@ -3,8 +3,8 @@
 package main
 
 import (
-	"github.com/fletchhq/fletch/cmd/fletchbuild"
-	"github.com/fletchhq/fletch/elements/icon"
+	"fletch.page/cmd/fletchbuild"
+	"fletch.page/elements/icon"
 )
 
 func main() {

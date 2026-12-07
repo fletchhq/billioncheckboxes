@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fletchhq/fletch/nock"
+	"fletch.page/nock"
 
 	"github.com/fletchhq/billioncheckboxes/modules/grid/hub"
 )

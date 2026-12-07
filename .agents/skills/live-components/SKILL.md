@@ -2,7 +2,7 @@
 name: live-components
 description: "Use when building or changing a Live page or component: a .crest view with its Go state, actions, and signals."
 ---
-<!-- fletch:managed skill=live-components source=github.com/fletchhq/fletch (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
+<!-- fletch:managed skill=live-components source=fletch.page (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
 
 # Live components
 

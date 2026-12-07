@@ -2,7 +2,7 @@
 name: multi-node
 description: "Use when running Fletch on more than one node, choosing a pub/sub or session backend, or gating a deploy on Live state changes."
 ---
-<!-- fletch:managed skill=multi-node source=github.com/fletchhq/fletch (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
+<!-- fletch:managed skill=multi-node source=fletch.page (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
 
 # Multi node
 

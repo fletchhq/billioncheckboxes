@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fletchhq/fletch"
-	"github.com/fletchhq/fletch/storage"
+	"fletch.page"
+	"fletch.page/storage"
 
 	"github.com/fletchhq/billioncheckboxes/config"
 )
@@ -26,7 +26,7 @@ type disks struct {
 // newDisks builds the disks of cfg.Storage into a manager whose default is
 // cfg.Storage.Default. It returns nil when none are configured. Add a case
 // for s3, r2, minio, or spaces here once you go get
-// github.com/fletchhq/fletch/storage/s3.
+// fletch.page/storage/s3.
 func newDisks(cfg config.Config) (*disks, error) {
 	if len(cfg.Storage.Disks) == 0 {
 		return nil, nil

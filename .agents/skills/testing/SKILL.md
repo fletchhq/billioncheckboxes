@@ -2,7 +2,7 @@
 name: testing
 description: "Use when writing or running tests for routes, Live pages, jobs, events, mail, or admin panels."
 ---
-<!-- fletch:managed skill=testing source=github.com/fletchhq/fletch (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
+<!-- fletch:managed skill=testing source=fletch.page (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
 
 # Testing
 

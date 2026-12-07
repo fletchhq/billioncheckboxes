@@ -9,11 +9,11 @@ import (
 	"net/netip"
 	"os"
 
-	"github.com/fletchhq/fletch"
-	"github.com/fletchhq/fletch/quiver"
-	qsqlite "github.com/fletchhq/fletch/quiver/sqlite"
-	"github.com/fletchhq/fletch/router"
-	pulsequiver "github.com/fletchhq/pulse/quiver"
+	"fletch.page"
+	"fletch.page/quiver"
+	qsqlite "fletch.page/quiver/sqlite"
+	"fletch.page/router"
+	pulsequiver "fletch.page/pulse/quiver"
 
 	"github.com/fletchhq/billioncheckboxes/commands"
 	"github.com/fletchhq/billioncheckboxes/config"

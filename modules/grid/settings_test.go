@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/nock/sqlite"
+	"fletch.page/nock/sqlite"
 
 	"github.com/fletchhq/billioncheckboxes/modules/grid/hub"
 )

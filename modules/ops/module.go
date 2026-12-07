@@ -16,12 +16,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch"
-	"github.com/fletchhq/fletch/auth"
-	"github.com/fletchhq/fletch/cli"
-	"github.com/fletchhq/fletch/router"
-	"github.com/fletchhq/fletch/router/ratelimit"
-	"github.com/fletchhq/fletch/router/secure"
+	"fletch.page"
+	"fletch.page/auth"
+	"fletch.page/cli"
+	"fletch.page/router"
+	"fletch.page/router/ratelimit"
+	"fletch.page/router/secure"
 )
 
 var _ fletch.Module = (*Module)(nil)

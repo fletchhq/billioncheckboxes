@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/fletchhq/fletch/cli"
+	"fletch.page/cli"
 
 	"github.com/fletchhq/billioncheckboxes/modules/grid/engine"
 	"github.com/fletchhq/billioncheckboxes/modules/grid/loadtest"

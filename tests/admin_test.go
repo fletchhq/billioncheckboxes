@@ -10,10 +10,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch"
-	"github.com/fletchhq/fletch/auth"
-	fconfig "github.com/fletchhq/fletch/config"
-	"github.com/fletchhq/fletch/testkit"
+	"fletch.page"
+	"fletch.page/auth"
+	fconfig "fletch.page/config"
+	"fletch.page/testkit"
 
 	"github.com/fletchhq/billioncheckboxes/bootstrap"
 	"github.com/fletchhq/billioncheckboxes/config"

@@ -12,11 +12,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	fconfig "github.com/fletchhq/fletch/config"
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/fletch/nock/migrate"
-	"github.com/fletchhq/fletch/nock/postgres"
-	"github.com/fletchhq/fletch/nock/sqlite"
+	fconfig "fletch.page/config"
+	"fletch.page/nock"
+	"fletch.page/nock/migrate"
+	"fletch.page/nock/postgres"
+	"fletch.page/nock/sqlite"
 )
 
 // Config is the app's settings.

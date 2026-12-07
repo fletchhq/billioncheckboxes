@@ -2,7 +2,7 @@
 name: modules
 description: "Use when adding a feature, a module, or code that crosses modules: routes, handlers, services, views, jobs, events, or policies."
 ---
-<!-- fletch:managed skill=modules source=github.com/fletchhq/fletch (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
+<!-- fletch:managed skill=modules source=fletch.page (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
 
 # Modules
 

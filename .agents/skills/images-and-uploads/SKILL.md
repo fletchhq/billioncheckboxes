@@ -2,7 +2,7 @@
 name: images-and-uploads
 description: "Use when showing images, adding image presets, or handling uploads."
 ---
-<!-- fletch:managed skill=images-and-uploads source=github.com/fletchhq/fletch (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
+<!-- fletch:managed skill=images-and-uploads source=fletch.page (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
 
 # Images and uploads
 

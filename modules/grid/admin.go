@@ -9,11 +9,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/ui"
+	"fletch.page/audit"
+	"fletch.page/auth/rbac"
+	"fletch.page/live"
+	"fletch.page/sight"
+	"fletch.page/sight/ui"
 
 	"github.com/fletchhq/billioncheckboxes/modules/grid/hub"
 	"github.com/fletchhq/billioncheckboxes/modules/grid/views"

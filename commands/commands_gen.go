@@ -3,8 +3,8 @@
 package commands
 
 import (
-	"github.com/fletchhq/fletch"
-	"github.com/fletchhq/fletch/cli"
+	"fletch.page"
+	"fletch.page/cli"
 )
 
 // All returns every command declared in this package.

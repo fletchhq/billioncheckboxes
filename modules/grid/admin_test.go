@@ -12,9 +12,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page/auth/rbac"
+	"fletch.page/sight"
+	"fletch.page/sight/sighttest"
 )
 
 // openModule opens a grid module on a file of its own, without an app.

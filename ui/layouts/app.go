@@ -2,7 +2,7 @@
 package layouts
 
 import (
-	"github.com/fletchhq/fletch/crest"
+	"fletch.page/crest"
 )
 
 // App is the page shell: the document head, the theme and style sheet, and

@@ -4,13 +4,13 @@ import (
 	"context"
 	"time"
 
-	"github.com/fletchhq/fletch"
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/pulse"
-	pulsenock "github.com/fletchhq/pulse/nock"
-	"github.com/fletchhq/pulse/pulsesight"
-	pulsequiver "github.com/fletchhq/pulse/quiver"
-	"github.com/fletchhq/sight/quiversight"
+	"fletch.page"
+	"fletch.page/quiver"
+	"fletch.page/pulse"
+	pulsenock "fletch.page/pulse/nock"
+	"fletch.page/pulse/pulsesight"
+	pulsequiver "fletch.page/pulse/quiver"
+	"fletch.page/sight/quiversight"
 
 	"github.com/fletchhq/billioncheckboxes/config"
 )

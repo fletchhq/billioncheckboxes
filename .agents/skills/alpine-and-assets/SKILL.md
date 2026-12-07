@@ -2,7 +2,7 @@
 name: alpine-and-assets
 description: "Use when changing CSS, Tailwind classes, JavaScript entry points, Alpine.js components, static files, or the Content-Security-Policy."
 ---
-<!-- fletch:managed skill=alpine-and-assets source=github.com/fletchhq/fletch (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
+<!-- fletch:managed skill=alpine-and-assets source=fletch.page (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
 
 # Alpine and assets
 

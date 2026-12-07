@@ -2,7 +2,7 @@
 name: config-and-credentials
 description: "Use when adding a setting, reading config, handling a secret, or changing an environment."
 ---
-<!-- fletch:managed skill=config-and-credentials source=github.com/fletchhq/fletch (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
+<!-- fletch:managed skill=config-and-credentials source=fletch.page (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
 
 # Config and credentials
 

@@ -2,7 +2,7 @@
 name: routes-and-auth
 description: "Use when adding a route, a typed input, an authorization rule, sign-in, sessions, two-factor or passkey login, OAuth providers, or tokens."
 ---
-<!-- fletch:managed skill=routes-and-auth source=github.com/fletchhq/fletch (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
+<!-- fletch:managed skill=routes-and-auth source=fletch.page (fletch ax sync rewrites this file; delete this line to keep your own edits) -->
 
 # Routes and auth
 

@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fletchhq/fletch"
-	"github.com/fletchhq/fletch/auth/signedurl"
+	"fletch.page"
+	"fletch.page/auth/signedurl"
 
 	"github.com/fletchhq/billioncheckboxes/modules/grid/engine"
 	"github.com/fletchhq/billioncheckboxes/modules/grid/hub"
